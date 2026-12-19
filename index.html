@@ -88,7 +88,7 @@ form.onsubmit=async e=>{
  e.preventDefault();
  let file=photo.files[0],image="";
  if(file){
-  if(file.size>700000){alert("Photo must be under 700 KB");return}
+  if(file.size>5242880){alert("Photo must be under 700 KB");return}
   image=await new Promise(resolve=>{
    let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file);
   });
