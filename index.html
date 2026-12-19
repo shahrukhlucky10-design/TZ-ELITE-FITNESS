@@ -37,8 +37,8 @@ small{color:#bbb}
 <label>Member Name</label>
 <input id="name" required>
 <label>Mobile Number</label>
-<input id="phone" required>
-<label>Member Photo</label>
+<input id="phone" type="tel" required>
+<label>Member Photo (Max 5 MB)</label>
 <input id="photo" type="file" accept="image/*">
 <label>Membership Plan</label>
 <select id="plan">
@@ -65,18 +65,39 @@ small{color:#bbb}
 <div id="history"></div>
 </div>
 </main>
-<script>
-const KEY="tzEliteFitnessV1";
-let data=JSON.parse(localStorage.getItem(KEY)||'{"members":[],"payments":[]}');
-const prices={1:700,3:1850,6:3700,12:7400};
-date.value=new Date().toISOString().slice(0,10);
-plan.onchange=()=>amount.value=prices[plan.value];
-amount.value=700;
 
-function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
- render();
+<script>
+"use strict";
+
+const KEY="tzEliteFitnessV1";
+const $=id=>document.getElementById(id);
+
+const form=$("form");
+const nameInput=$("name");
+const phoneInput=$("phone");
+const photoInput=$("photo");
+const planInput=$("plan");
+const amountInput=$("amount");
+const dateInput=$("date");
+
+const prices={1:700,3:1850,6:3700,12:7400};
+
+let data;
+try{
+ data=JSON.parse(localStorage.getItem(KEY)||'{"members":[],"payments":[]}');
+ if(!Array.isArray(data.members)||!Array.isArray(data.payments)) throw Error();
+}catch(e){
+ data={members:[],payments:[]};
+ alert("Old data could not be read. Please check before adding records.");
 }
+
+dateInput.value=new Date().toISOString().slice(0,10);
+amountInput.value=700;
+
+planInput.addEventListener("change",()=>{
+ amountInput.value=prices[planInput.value];
+});
+
 function expiry(start,months){
  let d=new Date(start+"T12:00:00");
  let day=d.getDate();
@@ -84,58 +105,155 @@ function expiry(start,months){
  if(d.getDate()<day)d.setDate(0);
  return d.toISOString().slice(0,10);
 }
-form.onsubmit=async e=>{
- e.preventDefault();
- let file=photo.files[0],image="";
- if(file){
-  if(file.size>5242880){alert("Photo must be under 700 KB");return}
-  image=await new Promise(resolve=>{
-   let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file);
-  });
- }
- let id=Date.now().toString()+"-"+Math.random().toString(36).slice(2);
- let m={
-  id,name:name.value.trim(),phone:phone.value.trim(),
-  photo:image,plan:Number(plan.value),start:date.value,
-  expiry:expiry(date.value,Number(plan.value))
- };
- let payment={
-  id:"P"+id,memberId:id,name:m.name,
-  amount:Number(amount.value),date:date.value
- };
- data.members.push(m);
- data.payments.push(payment);
- save();
- form.reset();date.value=new Date().toISOString().slice(0,10);
- amount.value=700;
- alert("Member and payment saved!");
-};
+
 function render(){
- total.textContent=data.members.length;
- collection.textContent="₹"+data.payments.reduce((s,p)=>s+Number(p.amount),0);
+ $("total").textContent=data.members.length;
+
+ $("collection").textContent="₹"+
+ data.payments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+
  let today=new Date().toISOString().slice(0,10);
- expired.textContent=data.members.filter(m=>m.expiry<today).length;
- members.innerHTML="";
+
+ $("expired").textContent=
+ data.members.filter(m=>m.expiry<today).length;
+
+ const membersBox=$("members");
+ membersBox.innerHTML="";
+
  data.members.slice().reverse().forEach(m=>{
-  let el=document.createElement("div");el.className="member";
-  let img=m.photo?'<img src="'+m.photo+'">':"";
-  el.innerHTML=img+"<p><b></b></p><small></small><p></p><button>WhatsApp Reminder</button>";
-  el.querySelector("b").textContent=m.name;
-  el.querySelector("small").textContent=m.phone;
-  el.querySelector("p:nth-of-type(2)").textContent=m.plan+" month plan | Expires: "+m.expiry;
-  el.querySelector("button").onclick=()=>{
-   let msg=encodeURIComponent("Hello "+m.name+", your gym membership expires on "+m.expiry+". Please renew.");
-   window.open("https://wa.me/"+m.phone.replace(/\D/g,"")+"?text="+msg);
+  let div=document.createElement("div");
+  div.className="member";
+
+  if(m.photo){
+   let img=document.createElement("img");
+   img.src=m.photo;
+   div.appendChild(img);
+  }
+
+  let title=document.createElement("p");
+  let bold=document.createElement("b");
+  bold.textContent=m.name;
+  title.appendChild(bold);
+  div.appendChild(title);
+
+  let phone=document.createElement("small");
+  phone.textContent=m.phone;
+  div.appendChild(phone);
+
+  let details=document.createElement("p");
+  details.textContent=m.plan+" month plan | Expires: "+m.expiry;
+  div.appendChild(details);
+
+  let button=document.createElement("button");
+  button.textContent="WhatsApp Reminder";
+
+  button.onclick=()=>{
+   let msg=encodeURIComponent(
+    "Hello "+m.name+", your gym membership expires on "+m.expiry+". Please renew."
+   );
+   window.open(
+    "https://wa.me/"+m.phone.replace(/\D/g,"")+"?text="+msg,
+    "_blank"
+   );
   };
-  members.appendChild(el);
+
+  div.appendChild(button);
+  membersBox.appendChild(div);
  });
- history.innerHTML="";
+
+ const historyBox=$("history");
+ historyBox.innerHTML="";
+
  data.payments.slice().reverse().forEach(p=>{
-  let el=document.createElement("p");
-  el.textContent=p.date+" | "+p.name+" | ₹"+p.amount;
-  history.appendChild(el);
+  let item=document.createElement("p");
+  item.textContent=p.date+" | "+p.name+" | ₹"+p.amount;
+  historyBox.appendChild(item);
  });
 }
+
+function saveData(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  return true;
+ }catch(e){
+  alert("Storage full! Photo ke bina dobara try karein. Browser data clear na karein.");
+  return false;
+ }
+}
+
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ let memberName=nameInput.value.trim();
+ let memberPhone=phoneInput.value.trim();
+ let startDate=dateInput.value;
+ let months=Number(planInput.value);
+ let paid=Number(amountInput.value);
+
+ if(!memberName||!memberPhone||!startDate||!Number.isFinite(paid)||paid<0){
+  alert("Please fill all required fields.");
+  return;
+ }
+
+ let image="";
+ let file=photoInput.files[0];
+
+ if(file){
+  if(file.size>5242880){
+   alert("Photo 5 MB se chhoti honi chahiye.");
+   return;
+  }
+
+  try{
+   image=await new Promise((resolve,reject)=>{
+    let reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject();
+    reader.readAsDataURL(file);
+   });
+  }catch(err){
+   alert("Photo read nahi ho paayi.");
+   return;
+  }
+ }
+
+ let id=Date.now().toString()+"-"+Math.random().toString(36).slice(2);
+
+ let member={
+  id:id,
+  name:memberName,
+  phone:memberPhone,
+  photo:image,
+  plan:months,
+  start:startDate,
+  expiry:expiry(startDate,months)
+ };
+
+ let payment={
+  id:"P"+id,
+  memberId:id,
+  name:memberName,
+  amount:paid,
+  date:startDate
+ };
+
+ data.members.push(member);
+ data.payments.push(payment);
+
+ if(!saveData()){
+  data.members.pop();
+  data.payments.pop();
+  return;
+ }
+
+ render();
+ form.reset();
+ dateInput.value=new Date().toISOString().slice(0,10);
+ amountInput.value=prices[planInput.value];
+
+ alert("Member and payment saved successfully!");
+});
+
 render();
 </script>
 </body>
