@@ -3,130 +3,140 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>TZ Elite Fitness Unisex</title>
-
-<meta name="theme-color" content="#080808">
-<meta name="description" content="TZ Elite Fitness Unisex Gym Management App">
-
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TZ ELITE FITNESS</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #080808;
-  color: white;
-}
-header {
-  text-align: center;
-  padding: 25px 12px;
-  background: linear-gradient(135deg,#111,#292929);
-  border-bottom: 3px solid #d6a500;
-}
-.logo {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #e8bd35;
-}
-h1 {
-  color: #f5c542;
-  font-size: 25px;
-  margin-bottom: 5px;
-}
-.subtitle {
-  color: #fff;
-  letter-spacing: 4px;
-}
-main {
-  padding: 18px;
-}
-.card {
-  background: #191919;
-  border: 1px solid #b58b22;
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 15px;
-}
-.card h2 {
-  color: #f5c542;
-  margin-top: 0;
-}
-button {
-  width: 100%;
-  padding: 14px;
-  border: 0;
-  border-radius: 9px;
-  background: linear-gradient(90deg,#e4a900,#ffdf65);
-  color: #111;
-  font-size: 16px;
-  font-weight: bold;
-  margin-top: 10px;
-}
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #aaa;
-}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header{text-align:center;padding:22px;background:#181818;border-bottom:3px solid #d6ad38}
+h1,h2{color:#eac34d}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:#1b1b1b;padding:16px;border-radius:12px;margin:12px 0}
+input,select{width:100%;padding:12px;margin:7px 0 15px;box-sizing:border-box;background:#292929;color:white;border:1px solid #777;border-radius:7px}
+button{padding:12px;background:#eac34d;border:0;border-radius:7px;font-weight:bold;margin:5px 0;cursor:pointer}
+.member{border-top:1px solid #555;padding:12px 0}
+.member img{width:65px;height:65px;object-fit:cover;border-radius:50%}
+small{color:#bbb}
 </style>
 </head>
-
 <body>
-
 <header>
-<img src="./icon-512.png" class="logo"
-alt="TZ Elite Fitness Logo">
-
 <h1>TZ ELITE FITNESS</h1>
-<div class="subtitle">UNISEX</div>
-<p>TRAIN • TRANSFORM • ACHIEVE</p>
+<p>UNISEX GYM</p>
 </header>
-
 <main>
-
-<div class="card">
-<h2>Welcome to TZ Elite Fitness</h2>
-<p>Gym Membership Management System</p>
-</div>
-
 <div class="card">
 <h2>Owner Dashboard</h2>
-<p>Manage your gym members and records.</p>
-<button onclick="alert('Member Management will be added next.')">
-Member Management
-</button>
-<button onclick="alert('Attendance feature will be added next.')">
-Attendance
-</button>
-<button onclick="alert('Fee Records will be added next.')">
-Fee Records
-</button>
-<button onclick="alert('Membership Plans will be added next.')">
-Membership Plans
-</button>
+<p>Total Members: <b id="total">0</b></p>
+<p>Total Collection: <b id="collection">₹0</b></p>
+<p>Expired Members: <b id="expired">0</b></p>
 </div>
 
+<div class="card">
+<h2>Member Registration</h2>
+<form id="form">
+<label>Member Name</label>
+<input id="name" required>
+<label>Mobile Number</label>
+<input id="phone" required>
+<label>Member Photo</label>
+<input id="photo" type="file" accept="image/*">
+<label>Membership Plan</label>
+<select id="plan">
+<option value="1">1 Month - ₹700</option>
+<option value="3">3 Months - ₹1850</option>
+<option value="6">6 Months - ₹3700</option>
+<option value="12">12 Months - ₹7400</option>
+</select>
+<label>Amount Received</label>
+<input id="amount" type="number" min="0" required>
+<label>Payment Date</label>
+<input id="date" type="date" required>
+<button type="submit">Save Member & Payment</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Members List</h2>
+<div id="members"></div>
+</div>
+
+<div class="card">
+<h2>Lifetime Payment History</h2>
+<div id="history"></div>
+</div>
 </main>
-
-<footer>
-TZ ELITE FITNESS UNISEX
-</footer>
-
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.log(error));
-  });
-}
-</script>
+const KEY="tzEliteFitnessV1";
+let data=JSON.parse(localStorage.getItem(KEY)||'{"members":[],"payments":[]}');
+const prices={1:700,3:1850,6:3700,12:7400};
+date.value=new Date().toISOString().slice(0,10);
+plan.onchange=()=>amount.value=prices[plan.value];
+amount.value=700;
 
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function expiry(start,months){
+ let d=new Date(start+"T12:00:00");
+ let day=d.getDate();
+ d.setMonth(d.getMonth()+months);
+ if(d.getDate()<day)d.setDate(0);
+ return d.toISOString().slice(0,10);
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ let file=photo.files[0],image="";
+ if(file){
+  if(file.size>700000){alert("Photo must be under 700 KB");return}
+  image=await new Promise(resolve=>{
+   let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file);
+  });
+ }
+ let id=Date.now().toString()+"-"+Math.random().toString(36).slice(2);
+ let m={
+  id,name:name.value.trim(),phone:phone.value.trim(),
+  photo:image,plan:Number(plan.value),start:date.value,
+  expiry:expiry(date.value,Number(plan.value))
+ };
+ let payment={
+  id:"P"+id,memberId:id,name:m.name,
+  amount:Number(amount.value),date:date.value
+ };
+ data.members.push(m);
+ data.payments.push(payment);
+ save();
+ form.reset();date.value=new Date().toISOString().slice(0,10);
+ amount.value=700;
+ alert("Member and payment saved!");
+};
+function render(){
+ total.textContent=data.members.length;
+ collection.textContent="₹"+data.payments.reduce((s,p)=>s+Number(p.amount),0);
+ let today=new Date().toISOString().slice(0,10);
+ expired.textContent=data.members.filter(m=>m.expiry<today).length;
+ members.innerHTML="";
+ data.members.slice().reverse().forEach(m=>{
+  let el=document.createElement("div");el.className="member";
+  let img=m.photo?'<img src="'+m.photo+'">':"";
+  el.innerHTML=img+"<p><b></b></p><small></small><p></p><button>WhatsApp Reminder</button>";
+  el.querySelector("b").textContent=m.name;
+  el.querySelector("small").textContent=m.phone;
+  el.querySelector("p:nth-of-type(2)").textContent=m.plan+" month plan | Expires: "+m.expiry;
+  el.querySelector("button").onclick=()=>{
+   let msg=encodeURIComponent("Hello "+m.name+", your gym membership expires on "+m.expiry+". Please renew.");
+   window.open("https://wa.me/"+m.phone.replace(/\D/g,"")+"?text="+msg);
+  };
+  members.appendChild(el);
+ });
+ history.innerHTML="";
+ data.payments.slice().reverse().forEach(p=>{
+  let el=document.createElement("p");
+  el.textContent=p.date+" | "+p.name+" | ₹"+p.amount;
+  history.appendChild(el);
+ });
+}
+render();
+</script>
 </body>
 </html>
