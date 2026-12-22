@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,13 +6,12 @@
 <title>TZ ELITE FITNESS</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
-<meta name="theme-color" content="#D6A500">
+<meta name="theme-color" content="#090909">
 <meta name="description" content="TZ Elite Fitness Unisex Gym Management App">
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#181818;border-bottom:3px solid #d6ad38}
+header{text-align:center;padding:20px;background:#181818;border-bottom:3px solid #d6ad38}
 header h1{color:#eac34d;margin:0}
 header p{letter-spacing:3px;margin-bottom:0}
 main{padding:15px;max-width:750px;margin:auto}
@@ -21,456 +19,264 @@ main{padding:15px;max-width:750px;margin:auto}
 h2{color:#eac34d;margin-top:0}
 input,select{width:100%;padding:12px;margin:7px 0 15px;background:#292929;color:white;border:1px solid #777;border-radius:7px;font-size:15px}
 button{padding:11px;background:#eac34d;color:#111;border:0;border-radius:7px;font-weight:bold;margin:5px 3px;cursor:pointer}
-.full{width:100%}
-.danger{background:#c0392b;color:white}
-.secondary{background:#555;color:white}
+.full{width:100%}.danger{background:#c0392b;color:white}.secondary{background:#555;color:white}
 .member{border-top:1px solid #555;padding:14px 0}
 .member img{width:70px;height:70px;object-fit:cover;border-radius:50%}
-small{color:#bbb}
 .stat{font-size:20px;color:#eac34d}
-.status-active{color:#7ee59b}
-.status-expired{color:#ff7777}
+.status-active{color:#7ee59b}.status-expired{color:#ff7777}
 .payment{border-bottom:1px solid #444;padding:10px 0}
-.hidden{display:none}
-.actions{display:flex;flex-wrap:wrap;gap:5px}
+.hidden{display:none!important}.actions{display:flex;flex-wrap:wrap;gap:5px}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#42330b,#090909 60%)}
+.login-card{width:100%;max-width:390px;padding:30px 24px;background:linear-gradient(145deg,#252525,#101010);border:1px solid #b99128;border-radius:22px;box-shadow:0 0 35px #d6a50033,inset 0 0 20px #ffffff08}
+.logo{text-align:center;font-size:32px;font-weight:900;color:#f1ca50;text-shadow:2px 2px 0 #805d00,0 0 15px #d6a50088}
+.sublogo{text-align:center;letter-spacing:5px;color:#ddd;margin:8px 0 28px}
+.login-card h2{text-align:center;margin-bottom:22px}
+.login-card label{color:#eac34d}.login-card button{margin:10px 0;padding:14px;font-size:16px}
+.note{font-size:12px;color:#aaa;line-height:1.5;text-align:center}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topbar button{margin:0}
 </style>
 </head>
-
 <body>
+
+<section id="loginScreen">
+ <div class="login-card">
+  <div class="logo">TZ ELITE FITNESS</div>
+  <div class="sublogo">UNISEX GYM</div>
+  <div id="setupBox" class="hidden">
+   <h2>CREATE OWNER LOGIN</h2>
+   <form id="setupForm">
+    <label>Login ID</label><input id="newLoginId" required minlength="3" placeholder="Create your Login ID">
+    <label>Password</label><input id="newPassword" type="password" required minlength="6" placeholder="Minimum 6 characters">
+    <label>Confirm Password</label><input id="confirmPassword" type="password" required placeholder="Confirm password">
+    <button class="full" type="submit">CREATE LOGIN</button>
+   </form>
+  </div>
+  <div id="loginBox" class="hidden">
+   <h2>OWNER LOGIN</h2>
+   <form id="loginForm">
+    <label>Login ID</label><input id="loginId" required placeholder="Enter Login ID" autocomplete="username">
+    <label>Password</label><input id="password" type="password" required placeholder="Enter Password" autocomplete="current-password">
+    <button class="full" type="submit">LOGIN TO DASHBOARD</button>
+   </form>
+  </div>
+  <p id="loginMessage" class="note"></p>
+  <p class="note">OWNER ACCESS ONLY</p>
+ </div>
+</section>
+
+<div id="app" class="hidden">
 <header>
-<h1>TZ ELITE FITNESS</h1>
-<p>UNISEX GYM</p>
+ <div class="topbar">
+  <div style="flex:1"><h1>TZ ELITE FITNESS</h1><p>UNISEX GYM</p></div>
+  <button class="secondary" id="logoutButton">LOGOUT</button>
+ </div>
 </header>
-
 <main>
+ <div class="card">
+  <h2>Owner Dashboard</h2>
+  <p>Total Members: <b class="stat" id="total">0</b></p>
+  <p>Total Collection: <b class="stat" id="collection">₹0</b></p>
+  <p>Active Members: <b class="stat" id="active">0</b></p>
+  <p>Expired Members: <b class="stat" id="expired">0</b></p>
+ </div>
 
-<div class="card">
-<h2>Owner Dashboard</h2>
-<p>Total Members: <b class="stat" id="total">0</b></p>
-<p>Total Collection: <b class="stat" id="collection">₹0</b></p>
-<p>Active Members: <b class="stat" id="active">0</b></p>
-<p>Expired Members: <b class="stat" id="expired">0</b></p>
-</div>
+ <div class="card">
+  <h2 id="formTitle">Member Registration</h2>
+  <form id="form">
+   <input type="hidden" id="editId">
+   <label>Member Name</label><input id="name" type="text" required placeholder="Enter member name">
+   <label>Mobile Number</label><input id="phone" type="tel" required placeholder="Enter mobile number">
+   <label>Member Photo (Max 5 MB)</label><input id="photo" type="file" accept="image/*">
+   <label>Membership Plan</label>
+   <select id="plan">
+    <option value="1">1 Month - ₹700</option>
+    <option value="3">3 Months - ₹1850</option>
+    <option value="6">6 Months - ₹3700</option>
+    <option value="12">12 Months - ₹7400</option>
+   </select>
+   <label>Amount Received (₹)</label><input id="amount" type="number" min="0" required>
+   <label>Payment Date</label><input id="date" type="date" required>
+   <button type="submit" class="full" id="saveButton">Save Member & Payment</button>
+   <button type="button" class="full secondary hidden" id="cancelEdit">Cancel Edit</button>
+  </form>
+ </div>
 
-<div class="card">
-<h2 id="formTitle">Member Registration</h2>
-
-<form id="form">
-<input type="hidden" id="editId">
-
-<label>Member Name</label>
-<input id="name" type="text" required placeholder="Enter member name">
-
-<label>Mobile Number</label>
-<input id="phone" type="tel" required placeholder="Enter mobile number">
-
-<label>Member Photo (Max 5 MB)</label>
-<input id="photo" type="file" accept="image/*">
-
-<label>Membership Plan</label>
-<select id="plan">
-<option value="1">1 Month - ₹700</option>
-<option value="3">3 Months - ₹1850</option>
-<option value="6">6 Months - ₹3700</option>
-<option value="12">12 Months - ₹7400</option>
-</select>
-
-<label>Amount Received (₹)</label>
-<input id="amount" type="number" min="0" required>
-
-<label>Payment Date</label>
-<input id="date" type="date" required>
-
-<button type="submit" class="full" id="saveButton">Save Member & Payment</button>
-<button type="button" class="full secondary hidden" id="cancelEdit">Cancel Edit</button>
-</form>
-</div>
-
-<div class="card">
-<h2>Members List</h2>
-<input id="search" type="search" placeholder="Search member by name or mobile">
-<div id="members"></div>
-</div>
-
-<div class="card">
-<h2>Lifetime Payment History</h2>
-<div id="history"></div>
-</div>
-
+ <div class="card">
+  <h2>Members List</h2><input id="search" type="search" placeholder="Search member by name or mobile">
+  <div id="members"></div>
+ </div>
+ <div class="card"><h2>Lifetime Payment History</h2><div id="history"></div></div>
 </main>
+</div>
 
 <script>
 "use strict";
-
+const AUTH_KEY="tzEliteOwnerAuthV1";
 const KEY="tzEliteFitnessV1";
 const $=id=>document.getElementById(id);
 const prices={1:700,3:1850,6:3700,12:7400};
-
 let data;
-
 try{
  data=JSON.parse(localStorage.getItem(KEY)||'{"members":[],"payments":[]}');
  if(!Array.isArray(data.members)||!Array.isArray(data.payments))throw Error();
-}catch(e){
- data={members:[],payments:[]};
- alert("Data could not be read. Please check your browser storage.");
+}catch(e){data={members:[],payments:[]};alert("Stored data could not be read. Please check browser storage.");}
+
+async function hashPassword(password){
+ const bytes=new TextEncoder().encode(password);
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-
-$("date").value=new Date().toISOString().slice(0,10);
-$("amount").value=700;
-
-$("plan").addEventListener("change",()=>{
- $("amount").value=prices[$("plan").value];
+function showLogin(){
+ $("app").classList.add("hidden");$("loginScreen").classList.remove("hidden");
+ const exists=!!localStorage.getItem(AUTH_KEY);
+ $("setupBox").classList.toggle("hidden",exists);
+ $("loginBox").classList.toggle("hidden",!exists);
+ $("loginMessage").textContent="";
+}
+function showApp(){
+ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");render();
+}
+$("setupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=$("newLoginId").value.trim().toLowerCase();
+ const pw=$("newPassword").value;
+ if(id.length<3){$("loginMessage").textContent="Login ID must be at least 3 characters.";return;}
+ if(pw.length<6){$("loginMessage").textContent="Password must be at least 6 characters.";return;}
+ if(pw!==$("confirmPassword").value){$("loginMessage").textContent="Passwords do not match.";return;}
+ try{
+  const hash=await hashPassword(pw);
+  localStorage.setItem(AUTH_KEY,JSON.stringify({id,hash}));
+  $("setupForm").reset();showLogin();
+  alert("Owner login created. Please sign in.");
+ }catch(err){$("loginMessage").textContent="Could not create login. Open the HTTPS app and try again.";}
 });
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ let account;
+ try{account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");}catch(err){}
+ if(!account){showLogin();return;}
+ try{
+  const id=$("loginId").value.trim().toLowerCase();
+  const hash=await hashPassword($("password").value);
+  if(id===account.id&&hash===account.hash){$("loginForm").reset();showApp();}
+  else $("loginMessage").textContent="Incorrect Login ID or Password.";
+ }catch(err){$("loginMessage").textContent="Login failed. Please try again.";}
+});
+$("logoutButton").addEventListener("click",()=>{if(confirm("Logout now?"))showLogin();});
 
-function today(){
- return new Date().toISOString().slice(0,10);
-}
-
+function today(){return new Date().toISOString().slice(0,10);}
 function expiry(start,months){
- let d=new Date(start+"T12:00:00");
- let day=d.getDate();
- d.setMonth(d.getMonth()+months);
- if(d.getDate()<day)d.setDate(0);
+ let d=new Date(start+"T12:00:00"),day=d.getDate();
+ d.setMonth(d.getMonth()+months);if(d.getDate()<day)d.setDate(0);
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-
 function saveData(){
- try{
-  localStorage.setItem(KEY,JSON.stringify(data));
-  return true;
- }catch(e){
-  alert("Storage full! Try without a photo. Do not clear browser data.");
-  return false;
- }
+ try{localStorage.setItem(KEY,JSON.stringify(data));return true;}
+ catch(e){alert("Storage full! Try without a photo. Do not clear browser data.");return false;}
 }
+$("date").value=today();$("amount").value=700;
+$("plan").addEventListener("change",()=>{$("amount").value=prices[$("plan").value];});
 
 function render(){
  const current=today();
-
  $("total").textContent=data.members.length;
-
- $("collection").textContent="₹"+
- data.payments.reduce((sum,p)=>sum+Number(p.amount||0),0);
-
+ $("collection").textContent="₹"+data.payments.reduce((s,p)=>s+Number(p.amount||0),0);
  $("active").textContent=data.members.filter(m=>m.expiry>=current).length;
  $("expired").textContent=data.members.filter(m=>m.expiry<current).length;
-
- const box=$("members");
- box.innerHTML="";
-
- const search=$("search").value.trim().toLowerCase();
-
- const filtered=data.members.filter(m=>
-  (m.name||"").toLowerCase().includes(search)||
-  (m.phone||"").includes(search)
- );
-
- if(filtered.length===0){
-  box.textContent="No members found.";
- }
-
+ const box=$("members");box.innerHTML="";
+ const q=$("search").value.trim().toLowerCase();
+ const filtered=data.members.filter(m=>(m.name||"").toLowerCase().includes(q)||(m.phone||"").includes(q));
+ if(!filtered.length)box.textContent="No members found.";
  filtered.slice().reverse().forEach(m=>{
-  const div=document.createElement("div");
-  div.className="member";
-
-  if(m.photo){
-   const img=document.createElement("img");
-   img.src=m.photo;
-   img.alt="Member photo";
-   div.appendChild(img);
-  }
-
-  const title=document.createElement("h3");
-  title.textContent=m.name;
-  div.appendChild(title);
-
-  const phone=document.createElement("p");
-  phone.textContent="Mobile: "+m.phone;
-  div.appendChild(phone);
-
-  const details=document.createElement("p");
-  details.textContent=m.plan+" month plan | Start: "+m.start+" | Expires: "+m.expiry;
-  div.appendChild(details);
-
-  const status=document.createElement("p");
-  status.textContent=m.expiry<current?"Membership Expired":"Membership Active";
-  status.className=m.expiry<current?"status-expired":"status-active";
-  div.appendChild(status);
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  const edit=document.createElement("button");
-  edit.textContent="Edit Member";
-  edit.onclick=()=>editMember(m.id);
-  actions.appendChild(edit);
-
-  const fee=document.createElement("button");
-  fee.textContent="Add New Fee";
-  fee.onclick=()=>addFee(m.id);
-  actions.appendChild(fee);
-
-  const whats=document.createElement("button");
-  whats.textContent="WhatsApp Reminder";
-  whats.onclick=()=>{
-   const number=m.phone.replace(/\D/g,"");
-   const msg=encodeURIComponent(
-    "Hello "+m.name+", your TZ Elite Fitness membership expires on "+m.expiry+". Please renew your membership. Thank you!"
-   );
+  const div=document.createElement("div");div.className="member";
+  if(m.photo){const img=document.createElement("img");img.src=m.photo;img.alt="Member photo";div.appendChild(img);}
+  const title=document.createElement("h3");title.textContent=m.name;div.appendChild(title);
+  const phone=document.createElement("p");phone.textContent="Mobile: "+m.phone;div.appendChild(phone);
+  const details=document.createElement("p");details.textContent=m.plan+" month plan | Start: "+m.start+" | Expires: "+m.expiry;div.appendChild(details);
+  const status=document.createElement("p");status.textContent=m.expiry<current?"Membership Expired":"Membership Active";status.className=m.expiry<current?"status-expired":"status-active";div.appendChild(status);
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.textContent="Edit Member";edit.onclick=()=>editMember(m.id);actions.appendChild(edit);
+  const fee=document.createElement("button");fee.textContent="Add New Fee";fee.onclick=()=>addFee(m.id);actions.appendChild(fee);
+  const whats=document.createElement("button");whats.textContent="WhatsApp Reminder";whats.onclick=()=>{
+   let number=m.phone.replace(/\D/g,"");if(number.length===10)number="91"+number;
+   const msg=encodeURIComponent("Hello "+m.name+", your TZ Elite Fitness membership expires on "+m.expiry+". Please renew your membership. Thank you!");
    window.open("https://wa.me/"+number+"?text="+msg,"_blank");
-  };
-  actions.appendChild(whats);
-
-  const del=document.createElement("button");
-  del.textContent="Delete Member";
-  del.className="danger";
-  del.onclick=()=>deleteMember(m.id);
-  actions.appendChild(del);
-
-  div.appendChild(actions);
-  box.appendChild(div);
+  };actions.appendChild(whats);
+  const del=document.createElement("button");del.textContent="Delete Member";del.className="danger";del.onclick=()=>deleteMember(m.id);actions.appendChild(del);
+  div.appendChild(actions);box.appendChild(div);
  });
-
- const history=$("history");
- history.innerHTML="";
-
- if(data.payments.length===0){
-  history.textContent="No payment records yet.";
- }
-
+ const history=$("history");history.innerHTML="";
+ if(!data.payments.length)history.textContent="No payment records yet.";
  data.payments.slice().reverse().forEach(p=>{
-  const item=document.createElement("div");
-  item.className="payment";
-  item.textContent=p.date+" | "+p.name+" | ₹"+p.amount;
-  history.appendChild(item);
+  const item=document.createElement("div");item.className="payment";item.textContent=p.date+" | "+p.name+" | ₹"+p.amount;history.appendChild(item);
  });
 }
-
 function editMember(id){
- const m=data.members.find(x=>x.id===id);
- if(!m)return;
-
- $("editId").value=m.id;
- $("name").value=m.name;
- $("phone").value=m.phone;
- $("plan").value=String(m.plan);
- $("amount").value=prices[m.plan]||700;
- $("date").value=m.start||today();
-
- $("formTitle").textContent="Edit Member Details";
- $("saveButton").textContent="Update Member";
- $("cancelEdit").classList.remove("hidden");
-
- window.scrollTo({top:0,behavior:"smooth"});
+ const m=data.members.find(x=>x.id===id);if(!m)return;
+ $("editId").value=m.id;$("name").value=m.name;$("phone").value=m.phone;
+ $("plan").value=String(m.plan);$("amount").value=prices[m.plan]||700;$("date").value=m.start||today();
+ $("formTitle").textContent="Edit Member Details";$("saveButton").textContent="Update Member";
+ $("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
-
 function cancelEdit(){
- $("form").reset();
- $("editId").value="";
- $("formTitle").textContent="Member Registration";
- $("saveButton").textContent="Save Member & Payment";
- $("cancelEdit").classList.add("hidden");
- $("date").value=today();
- $("amount").value=700;
- $("photo").value="";
+ $("form").reset();$("editId").value="";$("formTitle").textContent="Member Registration";
+ $("saveButton").textContent="Save Member & Payment";$("cancelEdit").classList.add("hidden");
+ $("date").value=today();$("amount").value=700;$("photo").value="";
 }
-
 $("cancelEdit").addEventListener("click",cancelEdit);
-
 function deleteMember(id){
- const m=data.members.find(x=>x.id===id);
- if(!m)return;
-
- if(!confirm("Delete "+m.name+" and all payment records linked to this member? This cannot be undone."))return;
-
- const oldMembers=data.members;
- const oldPayments=data.payments;
-
- data.members=data.members.filter(x=>x.id!==id);
- data.payments=data.payments.filter(x=>x.memberId!==id);
-
- if(!saveData()){
-  data.members=oldMembers;
-  data.payments=oldPayments;
-  return;
- }
-
- render();
- alert("Member deleted.");
+ const m=data.members.find(x=>x.id===id);if(!m)return;
+ if(!confirm("Delete "+m.name+" and all linked payment records? This cannot be undone."))return;
+ const oldMembers=data.members,oldPayments=data.payments;
+ data.members=data.members.filter(x=>x.id!==id);data.payments=data.payments.filter(x=>x.memberId!==id);
+ if(!saveData()){data.members=oldMembers;data.payments=oldPayments;return;}
+ render();alert("Member deleted.");
 }
-
 function addFee(id){
- const m=data.members.find(x=>x.id===id);
- if(!m)return;
-
- const amount=prompt("Enter new payment amount in rupees:");
- if(amount===null)return;
-
- const paid=Number(amount);
- if(!Number.isFinite(paid)||paid<=0){
-  alert("Enter a valid amount.");
-  return;
- }
-
- const date=prompt("Enter payment date (YYYY-MM-DD):",today());
- if(date===null)return;
-
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+"T12:00:00").getTime())){
-  alert("Enter a valid date in YYYY-MM-DD format.");
-  return;
- }
-
- const planText=prompt("Enter membership extension in months: 1, 3, 6 or 12","1");
- if(planText===null)return;
-
- const months=Number(planText);
- if(![1,3,6,12].includes(months)){
-  alert("Plan must be 1, 3, 6 or 12 months.");
-  return;
- }
-
- const oldExpiry=m.expiry;
- const oldStart=m.start;
-
- let extensionStart=date;
- if(m.expiry>=date){
-  extensionStart=m.expiry;
- }
-
- const newExpiry=expiry(extensionStart,months);
-
- const payment={
-  id:"P"+Date.now()+"-"+Math.random().toString(36).slice(2),
-  memberId:m.id,
-  name:m.name,
-  amount:paid,
-  date:date
- };
-
- m.start=m.start||date;
- m.plan=months;
- m.expiry=newExpiry;
-
- data.payments.push(payment);
-
- if(!saveData()){
-  data.payments.pop();
-  m.expiry=oldExpiry;
-  m.start=oldStart;
-  return;
- }
-
- render();
- alert("New payment saved and membership extended successfully!");
+ const m=data.members.find(x=>x.id===id);if(!m)return;
+ const amount=prompt("Enter new payment amount in rupees:");if(amount===null)return;
+ const paid=Number(amount);if(!Number.isFinite(paid)||paid<=0){alert("Enter a valid amount.");return;}
+ const date=prompt("Enter payment date (YYYY-MM-DD):",today());if(date===null)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+"T12:00:00").getTime())){alert("Enter a valid date.");return;}
+ const planText=prompt("Enter extension in months: 1, 3, 6 or 12","1");if(planText===null)return;
+ const months=Number(planText);if(![1,3,6,12].includes(months)){alert("Plan must be 1, 3, 6 or 12 months.");return;}
+ const oldExpiry=m.expiry,oldStart=m.start,oldPlan=m.plan;
+ let extensionStart=date;if(m.expiry>=date)extensionStart=m.expiry;
+ m.start=m.start||date;m.plan=months;m.expiry=expiry(extensionStart,months);
+ data.payments.push({id:"P"+Date.now()+"-"+Math.random().toString(36).slice(2),memberId:m.id,name:m.name,amount:paid,date});
+ if(!saveData()){data.payments.pop();m.expiry=oldExpiry;m.start=oldStart;m.plan=oldPlan;return;}
+ render();alert("Payment saved and membership extended.");
 }
-
 $("search").addEventListener("input",render);
 
-$("form").addEventListener("submit",async function(e){
+$("form").addEventListener("submit",async e=>{
  e.preventDefault();
-
- const id=$("editId").value;
- const memberName=$("name").value.trim();
- const memberPhone=$("phone").value.trim();
- const startDate=$("date").value;
- const months=Number($("plan").value);
- const paid=Number($("amount").value);
- const file=$("photo").files[0];
-
- if(!memberName||!memberPhone||!startDate||!Number.isFinite(paid)||paid<0){
-  alert("Please fill all required fields.");
-  return;
- }
-
- if(!/^\+?[0-9\s-]{10,16}$/.test(memberPhone)){
-  alert("Enter a valid mobile number.");
-  return;
- }
-
+ const id=$("editId").value,memberName=$("name").value.trim(),memberPhone=$("phone").value.trim();
+ const startDate=$("date").value,months=Number($("plan").value),paid=Number($("amount").value),file=$("photo").files[0];
+ if(!memberName||!memberPhone||!startDate||!Number.isFinite(paid)||paid<0){alert("Please fill all required fields.");return;}
+ if(!/^\+?[0-9\s-]{10,16}$/.test(memberPhone)){alert("Enter a valid mobile number.");return;}
  let image="";
-
  if(file){
-  if(file.size>5242880){
-   alert("Photo must be smaller than 5 MB.");
-   return;
-  }
-
-  try{
-   image=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=reject;
-    reader.readAsDataURL(file);
-   });
-  }catch(err){
-   alert("Photo could not be read.");
-   return;
-  }
+  if(file.size>5242880){alert("Photo must be smaller than 5 MB.");return;}
+  try{image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
+  catch(err){alert("Photo could not be read.");return;}
  }
-
  if(id){
-  const m=data.members.find(x=>x.id===id);
-  if(!m)return;
-
-  const old={...m};
-
-  m.name=memberName;
-  m.phone=memberPhone;
-  m.plan=months;
-
-  if(image)m.photo=image;
-
-  if(!saveData()){
-   Object.assign(m,old);
-   return;
-  }
-
-  render();
-  cancelEdit();
-  alert("Member updated successfully!");
-  return;
+  const m=data.members.find(x=>x.id===id);if(!m)return;
+  const old={...m};m.name=memberName;m.phone=memberPhone;m.plan=months;if(image)m.photo=image;
+  if(!saveData()){Object.assign(m,old);return;}
+  render();cancelEdit();alert("Member updated successfully!");return;
  }
-
  const newId=Date.now().toString()+"-"+Math.random().toString(36).slice(2);
-
- const member={
-  id:newId,
-  name:memberName,
-  phone:memberPhone,
-  photo:image,
-  plan:months,
-  start:startDate,
-  expiry:expiry(startDate,months)
- };
-
- const payment={
-  id:"P"+newId,
-  memberId:newId,
-  name:memberName,
-  amount:paid,
-  date:startDate
- };
-
- data.members.push(member);
- data.payments.push(payment);
-
- if(!saveData()){
-  data.members.pop();
-  data.payments.pop();
-  return;
- }
-
- render();
- $("form").reset();
- $("date").value=today();
- $("amount").value=700;
-
+ const member={id:newId,name:memberName,phone:memberPhone,photo:image,plan:months,start:startDate,expiry:expiry(startDate,months)};
+ const payment={id:"P"+newId,memberId:newId,name:memberName,amount:paid,date:startDate};
+ data.members.push(member);data.payments.push(payment);
+ if(!saveData()){data.members.pop();data.payments.pop();return;}
+ render();$("form").reset();$("date").value=today();$("amount").value=700;
  alert("Member and payment saved successfully!");
 });
-
-render();
+showLogin();
 </script>
-
 </body>
 </html>
