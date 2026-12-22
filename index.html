@@ -69,7 +69,7 @@ button{padding:11px;background:#eac34d;color:#111;border:0;border-radius:7px;fon
 <header>
  <div class="topbar">
   <div style="flex:1"><h1>TZ ELITE FITNESS</h1><p>UNISEX GYM</p></div>
-  <button class="secondary" id="logoutButton">LOGOUT</button>
+  <div class="actions"><button class="secondary" id="changePasswordButton">CHANGE PASSWORD</button><button class="secondary" id="logoutButton">LOGOUT</button></div>
  </div>
 </header>
 <main>
@@ -162,6 +162,22 @@ $("loginForm").addEventListener("submit",async e=>{
   if(id===account.id&&hash===account.hash){$("loginForm").reset();showApp();}
   else $("loginMessage").textContent="Incorrect Login ID or Password.";
  }catch(err){$("loginMessage").textContent="Login failed. Please try again.";}
+});
+$("changePasswordButton").addEventListener("click",async()=>{
+ let account;
+ try{account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");}catch(err){}
+ if(!account){alert("Owner account not found. Please log in again.");showLogin();return;}
+ const current=prompt("Enter your current password:");if(current===null)return;
+ try{
+  if(await hashPassword(current)!==account.hash){alert("Current password is incorrect.");return;}
+  const next=prompt("Enter your new password (minimum 6 characters):");if(next===null)return;
+  if(next.length<6){alert("New password must be at least 6 characters.");return;}
+  const confirmNext=prompt("Confirm your new password:");if(confirmNext===null)return;
+  if(next!==confirmNext){alert("New passwords do not match.");return;}
+  account.hash=await hashPassword(next);
+  localStorage.setItem(AUTH_KEY,JSON.stringify(account));
+  alert("Password changed successfully.");
+ }catch(err){alert("Could not change password. Please try again.");}
 });
 $("logoutButton").addEventListener("click",()=>{if(confirm("Logout now?"))showLogin();});
 
