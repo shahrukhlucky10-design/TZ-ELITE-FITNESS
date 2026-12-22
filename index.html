@@ -3,482 +3,429 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d6a500">
 <title>TZ ELITE FITNESS</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
 header{background:#171717;text-align:center;padding:20px;border-bottom:3px solid #d6a500}
-header h1{margin:0;color:#e5b900;font-size:25px}
-header p{margin:6px 0 0;color:#ccc;letter-spacing:4px}
-.container{max-width:1000px;margin:auto;padding:15px}
-.card{background:#181818;padding:17px;border-radius:12px;margin:14px 0;border:1px solid #333}
-h2{color:#e5b900;margin-top:0;font-size:20px}
+header h1{margin:0;color:#e4b500;font-size:25px}
+header p{margin:6px 0 0;color:#ddd}
+.container{max-width:900px;margin:auto;padding:15px}
+.card{background:#181818;padding:16px;border-radius:12px;margin:14px 0;border:1px solid #333}
+h2{color:#e4b500;margin-top:0;font-size:20px}
 input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #555;font-size:15px}
-input,select{background:#101010;color:white}
+input,select{background:#252525;color:white}
 button{background:#d6a500;color:#111;font-weight:bold;border:0;cursor:pointer}
-button.secondary{background:#333;color:white}
-button.danger{background:#b52b2b;color:white}
-button.whatsapp{background:#168b48;color:white}
-button.small{width:auto;padding:8px 12px;font-size:13px;margin:3px}
+button.secondary{background:#444;color:white}
+button.danger{background:#b3261e;color:white}
+button.green{background:#168044;color:white}
+.small{font-size:13px;color:#bbb}
+.hidden{display:none!important}
+.member{background:#242424;padding:13px;border-radius:9px;margin:10px 0}
+.member img{width:65px;height:65px;object-fit:cover;border-radius:50%;float:right}
+.member button{width:auto;padding:9px 12px;margin:4px 2px;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:#252525;padding:15px;border-radius:9px;text-align:center}
-.stat b{display:block;color:#e5b900;font-size:25px;margin-top:7px}
-.member{background:#222;padding:13px;border-radius:9px;margin:10px 0;border-left:3px solid #d6a500}
-.member img{width:65px;height:65px;object-fit:cover;border-radius:50%;float:right}
-.muted{color:#aaa;font-size:13px}
-.hidden{display:none!important}
-.actions{display:flex;flex-wrap:wrap;gap:5px}
-.actions button{flex:1;min-width:90px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #444;text-align:left}
-#loginBox{max-width:450px;margin:35px auto}
-.notice{color:#e5b900;font-size:13px}
-@media(max-width:500px){.grid{grid-template-columns:1fr 1fr}.container{padding:10px}}
+.stat b{display:block;color:#e4b500;font-size:22px;margin-top:5px}
+hr{border:0;border-top:1px solid #444;margin:15px 0}
+label{display:block;margin-top:8px;color:#ddd}
 </style>
 </head>
 <body>
 
 <header>
 <h1>TZ ELITE FITNESS</h1>
-<p>UNISEX GYM</p>
+<p>UNISEX GYM MANAGEMENT</p>
 </header>
 
 <div class="container">
 
-<section id="loginBox" class="card">
-<h2 id="loginTitle">Owner Login</h2>
-<div id="setupNote" class="notice hidden">Create your owner password for first-time setup.</div>
-<input id="password" type="password" placeholder="Enter owner password">
-<input id="confirmPassword" class="hidden" type="password" placeholder="Confirm password">
-<button id="loginBtn" onclick="login()">Login</button>
-<p class="muted">Owner access only.</p>
+<section id="loginScreen" class="card">
+<h2>Owner Access Only</h2>
+<div id="loginForm">
+<label>Owner Password</label>
+<input type="password" id="loginPassword" placeholder="Enter password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="showReset()">Reset Owner Password</button>
+<p class="small">If you have forgotten your password, use Reset Owner Password.</p>
+</div>
+
+<div id="createForm" class="hidden">
+<h2>Create Owner Password</h2>
+<input type="password" id="newPassword" placeholder="Create new password">
+<input type="password" id="confirmPassword" placeholder="Confirm password">
+<button onclick="createPassword()">Save Password</button>
+</div>
+
+<div id="resetForm" class="hidden">
+<h2>Reset Owner Password</h2>
+<p class="small">This resets only the login password. Member and payment records will remain on this browser.</p>
+<input type="password" id="resetPassword" placeholder="New password">
+<input type="password" id="resetConfirm" placeholder="Confirm new password">
+<button onclick="resetPassword()">Reset Password</button>
+<button class="secondary" onclick="hideReset()">Cancel</button>
+</div>
 </section>
 
-<section id="app" class="hidden">
+<section id="appScreen" class="hidden">
 
-<div class="card">
-<div class="actions">
-<button onclick="showSection('dashboard')">Dashboard</button>
-<button onclick="showSection('registration')">Add Member</button>
-<button onclick="showSection('members')">Members</button>
-<button onclick="showSection('history')">Payment History</button>
-<button class="secondary" onclick="changePassword()">Change Password</button>
-<button class="danger" onclick="logout()">Logout</button>
-</div>
-</div>
-
-<section id="dashboard">
 <div class="grid">
 <div class="stat">Total Members<b id="totalMembers">0</b></div>
 <div class="stat">Active Members<b id="activeMembers">0</b></div>
-<div class="stat">Expired Members<b id="expiredMembers">0</b></div>
 <div class="stat">Total Collection<b id="totalCollection">₹0</b></div>
+<div class="stat">Expired Members<b id="expiredMembers">0</b></div>
 </div>
-<div class="card">
-<h2>Membership Reminders</h2>
-<p class="muted">Members whose membership expires within 3 days or has expired.</p>
-<div id="reminders"></div>
-</div>
-</section>
 
-<section id="registration" class="hidden">
 <div class="card">
-<h2 id="formTitle">Register New Member</h2>
-<form id="memberForm">
-<input id="memberName" required placeholder="Member full name">
-<input id="memberPhone" required type="tel" maxlength="10" placeholder="Mobile number">
-<input id="memberAddress" placeholder="Address">
-<label class="muted">Profile Photo (optional)</label>
+<h2>Add New Member</h2>
+<input id="memberName" placeholder="Member Full Name">
+<input id="memberPhone" type="tel" placeholder="Mobile Number">
+<input id="memberAddress" placeholder="Address (Optional)">
+<label>Member Photo (Maximum 500 KB)</label>
 <input id="memberPhoto" type="file" accept="image/*">
-<label class="muted">Membership Plan</label>
-<select id="plan">
+<label>Membership Plan</label>
+<select id="memberPlan" onchange="updatePrice()">
 <option value="1">1 Month - ₹700</option>
 <option value="3">3 Months - ₹1850</option>
 <option value="6">6 Months - ₹3700</option>
 <option value="12">12 Months - ₹7400</option>
 </select>
-<label class="muted">Payment Date</label>
-<input id="paymentDate" type="date" required>
-<input id="paidAmount" type="number" min="0" placeholder="Amount received (₹)" required>
-<button type="submit" id="saveMemberBtn">Save Member</button>
-<button type="button" class="secondary" onclick="cancelEdit()">Cancel</button>
-</form>
-<p class="muted">Plan prices: 1 month ₹700, 3 months ₹1850, 6 months ₹3700, 12 months ₹7400.</p>
+<label>Membership Start Date</label>
+<input id="memberStart" type="date">
+<p id="planPrice" class="small">Amount: ₹700</p>
+<button onclick="addMember()">Add Member & Save Payment</button>
 </div>
-</section>
 
-<section id="members" class="hidden">
 <div class="card">
-<h2>All Members</h2>
-<input id="search" placeholder="Search by name or mobile number">
+<h2>Search Members</h2>
+<input id="searchMember" placeholder="Search by name or mobile number" oninput="renderMembers()">
 <div id="memberList"></div>
 </div>
-</section>
 
-<section id="history" class="hidden">
 <div class="card">
-<h2>Lifetime Payment History</h2>
-<p class="muted">All saved payments are shown below.</p>
-<div id="paymentHistory"></div>
+<h2>Payment History</h2>
+<div id="paymentList"></div>
 </div>
-</section>
 
+<div class="card">
+<h2>Backup & Data</h2>
+<p class="small">Download a backup of your member and payment records regularly. Records are stored in this browser.</p>
+<button class="green" onclick="downloadBackup()">Download Backup</button>
+<label>Restore Backup</label>
+<input type="file" id="backupFile" accept=".json">
+<button class="secondary" onclick="restoreBackup()">Restore Backup</button>
+</div>
+
+<button class="danger" onclick="logout()">Logout</button>
 </section>
 </div>
 
 <script>
 const AUTH_KEY="tzEliteOwnerAuthV1";
-const KEY="tzEliteFitnessV1";
+const DATA_KEY="tzEliteFitnessV1";
 
-const prices={1:700,3:1850,6:3700,12:7400};
 let data={members:[],payments:[]};
-let editingId=null;
-let pendingPhoto="";
 
-function today(){
- return new Date().toISOString().slice(0,10);
-}
-function money(n){
- return "₹"+Number(n||0).toLocaleString("en-IN");
-}
-function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
 function loadData(){
  try{
-  const saved=localStorage.getItem(KEY);
-  if(saved){
-   const parsed=JSON.parse(saved);
-   data.members=Array.isArray(parsed.members)?parsed.members:[];
-   data.payments=Array.isArray(parsed.payments)?parsed.payments:[];
+  const saved=JSON.parse(localStorage.getItem(DATA_KEY));
+  if(saved && Array.isArray(saved.members)){
+   data=saved;
+   if(!Array.isArray(data.payments)) data.payments=[];
   }
  }catch(e){
-  alert("Saved data could not be read. Please do not clear browser data.");
+  alert("Data could not be read. Do not clear browser data.");
  }
 }
+
 function saveData(){
- try{
-  localStorage.setItem(KEY,JSON.stringify(data));
-  return true;
- }catch(e){
-  alert("Storage full! Photo size may be too large. Remove the photo and try again. Existing saved data has not been intentionally cleared.");
-  return false;
- }
+ localStorage.setItem(DATA_KEY,JSON.stringify(data));
+ updateDashboard();
 }
-function showLogin(){
- document.getElementById("loginBox").classList.remove("hidden");
- document.getElementById("app").classList.add("hidden");
- const setup=!localStorage.getItem(AUTH_KEY);
- document.getElementById("loginTitle").textContent=setup?"Create Owner Password":"Owner Login";
- document.getElementById("setupNote").classList.toggle("hidden",!setup);
- document.getElementById("confirmPassword").classList.toggle("hidden",!setup);
- document.getElementById("loginBtn").textContent=setup?"Create Password":"Login";
+
+async function hashPassword(password){
+ const bytes=new TextEncoder().encode(password);
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-async function hashPassword(p){
- if(window.crypto && crypto.subtle){
-  const bytes=new TextEncoder().encode(p);
-  const hash=await crypto.subtle.digest("SHA-256",bytes);
-  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
- }
- return "plain:"+p;
-}
-async function login(){
- const p=document.getElementById("password").value;
- if(!p){alert("Enter password");return;}
- const saved=localStorage.getItem(AUTH_KEY);
- if(!saved){
-  const c=document.getElementById("confirmPassword").value;
-  if(p.length<4){alert("Password must be at least 4 characters");return;}
-  if(p!==c){alert("Passwords do not match");return;}
-  localStorage.setItem(AUTH_KEY,await hashPassword(p));
-  alert("Owner password created successfully");
- }else{
-  if(await hashPassword(p)!==saved){alert("Wrong password");return;}
- }
- sessionStorage.setItem("tzOwnerLoggedIn","yes");
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
+
+function init(){
  loadData();
- render();
- showSection("dashboard");
-}
-function logout(){
- sessionStorage.removeItem("tzOwnerLoggedIn");
- document.getElementById("password").value="";
- showLogin();
-}
-async function changePassword(){
- const old=prompt("Enter current password");
- if(old===null)return;
- if(await hashPassword(old)!==localStorage.getItem(AUTH_KEY)){
-  alert("Incorrect current password");return;
+ if(localStorage.getItem(AUTH_KEY)){
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("createForm").classList.add("hidden");
+ }else{
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("createForm").classList.remove("hidden");
  }
- const p=prompt("Enter new password (minimum 4 characters)");
- if(!p || p.length<4){alert("Password too short");return;}
- localStorage.setItem(AUTH_KEY,await hashPassword(p));
- alert("Password changed successfully");
+ document.getElementById("memberStart").value=new Date().toISOString().slice(0,10);
+ updatePrice();
 }
-function showSection(id){
- ["dashboard","registration","members","history"].forEach(x=>{
-  document.getElementById(x).classList.toggle("hidden",x!==id);
- });
- if(id==="members")renderMembers();
- if(id==="history")renderHistory();
- if(id==="dashboard")renderDashboard();
+
+async function createPassword(){
+ const p=document.getElementById("newPassword").value;
+ const c=document.getElementById("confirmPassword").value;
+ if(p.length<4)return alert("Password must be at least 4 characters.");
+ if(p!==c)return alert("Passwords do not match.");
+ localStorage.setItem(AUTH_KEY,await hashPassword(p));
+ alert("Owner password created successfully.");
+ document.getElementById("createForm").classList.add("hidden");
+ document.getElementById("loginForm").classList.remove("hidden");
+}
+
+async function login(){
+ const p=document.getElementById("loginPassword").value;
+ if(await hashPassword(p)===localStorage.getItem(AUTH_KEY)){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  loadData();
+  renderMembers();
+  renderPayments();
+  updateDashboard();
+ }else{
+  alert("Wrong password. Please try again or reset your password.");
+ }
+}
+
+function showReset(){
+ document.getElementById("loginForm").classList.add("hidden");
+ document.getElementById("createForm").classList.add("hidden");
+ document.getElementById("resetForm").classList.remove("hidden");
+}
+function hideReset(){
+ document.getElementById("resetForm").classList.add("hidden");
+ document.getElementById("loginForm").classList.remove("hidden");
+}
+async function resetPassword(){
+ const p=document.getElementById("resetPassword").value;
+ const c=document.getElementById("resetConfirm").value;
+ if(p.length<4)return alert("Password must be at least 4 characters.");
+ if(p!==c)return alert("Passwords do not match.");
+ if(!confirm("Reset owner password on this device?"))return;
+ localStorage.setItem(AUTH_KEY,await hashPassword(p));
+ alert("Password reset successfully. Please login.");
+ document.getElementById("resetPassword").value="";
+ document.getElementById("resetConfirm").value="";
+ hideReset();
+}
+
+function logout(){
+ document.getElementById("appScreen").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("loginPassword").value="";
+}
+
+function priceFor(months){
+ if(months===1)return 700;
+ if(months===3)return 1850;
+ if(months===6)return 3700;
+ if(months===12)return 7400;
+ return months*700;
+}
+function updatePrice(){
+ const m=Number(document.getElementById("memberPlan").value);
+ document.getElementById("planPrice").textContent="Amount: ₹"+priceFor(m);
 }
 function addMonths(date,months){
  const d=new Date(date+"T12:00:00");
  const day=d.getDate();
- d.setDate(1);
- d.setMonth(d.getMonth()+Number(months));
- const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
- d.setDate(Math.min(day,last));
+ d.setMonth(d.getMonth()+months);
+ if(d.getDate()<day)d.setDate(0);
  return d.toISOString().slice(0,10);
 }
-function daysUntil(date){
- const a=new Date(today()+"T00:00:00");
- const b=new Date(date+"T00:00:00");
- return Math.ceil((b-a)/86400000);
+function today(){
+ return new Date().toISOString().slice(0,10);
 }
-function statusOf(member){
- return daysUntil(member.expiry)>=0?"Active":"Expired";
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
-function resetForm(){
- document.getElementById("memberForm").reset();
- document.getElementById("paymentDate").value=today();
- document.getElementById("plan").value="1";
- document.getElementById("paidAmount").value="700";
- pendingPhoto="";
- editingId=null;
- document.getElementById("formTitle").textContent="Register New Member";
- document.getElementById("saveMemberBtn").textContent="Save Member";
-}
-function cancelEdit(){
- resetForm();
- showSection("members");
-}
-document.getElementById("plan").addEventListener("change",()=>{
- document.getElementById("paidAmount").value=prices[document.getElementById("plan").value];
-});
-document.getElementById("memberPhoto").addEventListener("change",function(){
- const file=this.files[0];
- if(!file)return;
- if(file.size>500*1024){
-  alert("Please select a photo under 500 KB.");
-  this.value="";
-  return;
- }
- const reader=new FileReader();
- reader.onload=()=>{pendingPhoto=reader.result;};
- reader.readAsDataURL(file);
-});
-document.getElementById("memberForm").addEventListener("submit",function(e){
- e.preventDefault();
+
+async function addMember(){
  const name=document.getElementById("memberName").value.trim();
  const phone=document.getElementById("memberPhone").value.trim();
  const address=document.getElementById("memberAddress").value.trim();
- const months=Number(document.getElementById("plan").value);
- const paymentDate=document.getElementById("paymentDate").value;
- const amount=Number(document.getElementById("paidAmount").value);
- if(!name||!phone||!paymentDate||!Number.isFinite(amount)||amount<0){
-  alert("Please fill all required fields correctly.");return;
+ const months=Number(document.getElementById("memberPlan").value);
+ const start=document.getElementById("memberStart").value||today();
+ const photoInput=document.getElementById("memberPhoto");
+ if(!name||!phone)return alert("Please enter member name and mobile number.");
+ if(!/^[0-9]{10}$/.test(phone))return alert("Enter a valid 10 digit mobile number.");
+ let photo="";
+ if(photoInput.files.length){
+  const file=photoInput.files[0];
+  if(file.size>500*1024)return alert("Photo must be 500 KB or smaller.");
+  photo=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reject;
+   reader.readAsDataURL(file);
+  });
  }
- if(!/^[0-9]{10}$/.test(phone)){
-  alert("Enter a valid 10-digit mobile number.");return;
- }
- if(![1,3,6,12].includes(months)){alert("Invalid plan");return;}
- if(editingId){
-  updateMember(editingId,{name,phone,address,months,paymentDate,amount});
-  return;
- }
- const id="m"+Date.now();
- const expiry=addMonths(paymentDate,months);
+ const amount=priceFor(months);
  const member={
-  id,name,phone,address,photo:pendingPhoto,
-  joinDate:paymentDate,expiry,createdAt:new Date().toISOString()
+  id:makeId(),name,phone,address,photo,
+  plan:months,start,end:addMonths(start,months),
+  created:today()
  };
  data.members.push(member);
  data.payments.push({
-  id:"p"+Date.now(),memberId:id,name,amount,
-  date:paymentDate,months,coverageStart:paymentDate
+  id:makeId(),memberId:member.id,name,
+  amount,date:start,months,type:"Membership"
  });
- if(!saveData()){
-  data.members.pop();
-  data.payments.pop();
-  return;
- }
- alert("Member saved successfully!");
- resetForm();
- render();
- showSection("members");
-});
-function updateMember(id,values){
- const index=data.members.findIndex(m=>m.id===id);
- if(index<0)return;
- const old={...data.members[index]};
- const expiry=addMonths(values.paymentDate,values.months);
- data.members[index]={
-  ...old,name:values.name,phone:values.phone,address:values.address,
-  expiry,photo:pendingPhoto||old.photo
- };
- if(values.amount>0){
-  data.payments.push({
-   id:"p"+Date.now(),memberId:id,name:values.name,
-   amount:values.amount,date:values.paymentDate,
-   months:values.months,coverageStart:values.paymentDate
-  });
- }
- if(!saveData()){
-  data.members[index]=old;
-  if(values.amount>0)data.payments.pop();
-  return;
- }
- alert("Member updated successfully");
- resetForm();
- render();
- showSection("members");
+ saveData();
+ renderMembers();
+ renderPayments();
+ document.getElementById("memberName").value="";
+ document.getElementById("memberPhone").value="";
+ document.getElementById("memberAddress").value="";
+ document.getElementById("memberPhoto").value="";
+ alert("Member added and payment saved successfully.");
 }
+
+function isActive(member){
+ return member.end>=today();
+}
+function formatDate(d){
+ if(!d)return "-";
+ return new Date(d+"T12:00:00").toLocaleDateString("en-IN");
+}
+function renderMembers(){
+ const list=document.getElementById("memberList");
+ if(!list)return;
+ const q=(document.getElementById("searchMember").value||"").toLowerCase();
+ const members=data.members.filter(m=>(m.name+" "+m.phone).toLowerCase().includes(q));
+ if(!members.length){
+  list.innerHTML="<p class='small'>No members found.</p>";
+  return;
+ }
+ list.innerHTML=members.map(m=>`
+ <div class="member">
+ ${m.photo?`<img src="${m.photo}" alt="Member photo">`:""}
+ <b>${escapeHTML(m.name)}</b>
+ <p class="small">Mobile: ${escapeHTML(m.phone)}</p>
+ <p class="small">Plan: ${m.plan} month(s) | ${isActive(m)?"Active":"Expired"}</p>
+ <p class="small">Start: ${formatDate(m.start)} | End: ${formatDate(m.end)}</p>
+ <p class="small">${escapeHTML(m.address||"")}</p>
+ <button onclick="renewMember('${m.id}')">Renew</button>
+ <button class="secondary" onclick="editMember('${m.id}')">Edit</button>
+ <button class="green" onclick="sendReminder('${m.id}')">WhatsApp</button>
+ <button class="danger" onclick="deleteMember('${m.id}')">Delete</button>
+ </div>`).join("");
+}
+function escapeHTML(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renewMember(id){
+ const m=data.members.find(x=>x.id===id);
+ if(!m)return;
+ const choice=prompt("Enter plan: 1, 3, 6 or 12 months");
+ const months=Number(choice);
+ if(![1,3,6,12].includes(months))return alert("Invalid plan.");
+ const amount=priceFor(months);
+ const start=m.end>=today()?addMonths(m.end,0):today();
+ const newStart=m.end>=today()?m.end:today();
+ m.plan=months;
+ m.start=newStart;
+ m.end=addMonths(newStart,months);
+ data.payments.push({
+  id:makeId(),memberId:m.id,name:m.name,
+  amount,date:today(),months,type:"Renewal"
+ });
+ saveData();
+ renderMembers();
+ renderPayments();
+ alert("Membership renewed. Amount: ₹"+amount);
+}
+
 function editMember(id){
  const m=data.members.find(x=>x.id===id);
  if(!m)return;
- editingId=id;
- document.getElementById("memberName").value=m.name;
- document.getElementById("memberPhone").value=m.phone;
- document.getElementById("memberAddress").value=m.address||"";
- document.getElementById("paymentDate").value=today();
- document.getElementById("paidAmount").value="0";
- document.getElementById("plan").value="1";
- pendingPhoto="";
- document.getElementById("formTitle").textContent="Edit Member";
- document.getElementById("saveMemberBtn").textContent="Update Member";
- showSection("registration");
-}
-function deleteMember(id){
- const m=data.members.find(x=>x.id===id);
- if(!m||!confirm("Delete "+m.name+" and all payment records?"))return;
- const oldMembers=[...data.members];
- const oldPayments=[...data.payments];
- data.members=data.members.filter(x=>x.id!==id);
- data.payments=data.payments.filter(x=>x.memberId!==id);
- if(!saveData()){
-  data.members=oldMembers;
-  data.payments=oldPayments;
-  return;
- }
- render();
-}
-function addFee(id){
- const m=data.members.find(x=>x.id===id);
- if(!m)return;
- const monthsText=prompt("Membership months: enter 1, 3, 6 or 12");
- if(monthsText===null)return;
- const months=Number(monthsText);
- if(![1,3,6,12].includes(months)){alert("Enter 1, 3, 6 or 12");return;}
- const defaultAmount=prices[months];
- const amountText=prompt("Amount received (₹)",String(defaultAmount));
- if(amountText===null)return;
- const amount=Number(amountText);
- if(!Number.isFinite(amount)||amount<0){alert("Invalid amount");return;}
- const start=daysUntil(m.expiry)>=0?m.expiry:today();
- const newExpiry=addMonths(start,months);
- const oldExpiry=m.expiry;
- const oldName=m.name;
- m.expiry=newExpiry;
- const payment={
-  id:"p"+Date.now(),memberId:id,name:m.name,amount,
-  date:today(),months,coverageStart:start
- };
- data.payments.push(payment);
- if(!saveData()){
-  m.expiry=oldExpiry;
-  data.payments.pop();
-  return;
- }
- alert("Fee saved. New expiry: "+newExpiry);
- render();
-}
-function memberPayments(id){
- return data.payments.filter(p=>p.memberId===id)
- .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-}
-function renderDashboard(){
- const active=data.members.filter(m=>statusOf(m)==="Active").length;
- const total=data.payments.reduce((s,p)=>s+Number(p.amount||0),0);
- document.getElementById("totalMembers").textContent=data.members.length;
- document.getElementById("activeMembers").textContent=active;
- document.getElementById("expiredMembers").textContent=data.members.length-active;
- document.getElementById("totalCollection").textContent=money(total);
- const due=data.members.filter(m=>daysUntil(m.expiry)<=3);
- document.getElementById("reminders").innerHTML=due.length?due.map(m=>{
-  const d=daysUntil(m.expiry);
-  const msg=d<0?"Your gym membership has expired. Please renew your membership.":"Your gym membership expires in "+d+" day(s). Please renew.";
-  return `<div class="member"><b>${escapeHTML(m.name)}</b><p class="muted">${escapeHTML(m.phone)} · Expiry: ${escapeHTML(m.expiry)}</p><button class="whatsapp small" onclick="sendWhatsApp('${m.id}')">WhatsApp Reminder</button></div>`;
- }).join(""):"<p class='muted'>No reminders right now.</p>";
-}
-function renderMembers(){
- const q=(document.getElementById("search").value||"").toLowerCase();
- const list=data.members.filter(m=>(m.name+" "+m.phone).toLowerCase().includes(q));
- document.getElementById("memberList").innerHTML=list.length?list.map(m=>{
-  const payments=memberPayments(m.id);
-  const total=payments.reduce((s,p)=>s+Number(p.amount||0),0);
-  const photo=m.photo?`<img src="${m.photo}" alt="Member photo">`:"";
-  return `<div class="member">
-  ${photo}
-  <b>${escapeHTML(m.name)}</b>
-  <p class="muted">Mobile: ${escapeHTML(m.phone)}<br>Address: ${escapeHTML(m.address||"-")}<br>Joining: ${escapeHTML(m.joinDate||"-")}<br>Expiry: ${escapeHTML(m.expiry||"-")}<br>Status: <b>${statusOf(m)}</b><br>Total Paid: ${money(total)}</p>
-  <div class="actions">
-  <button class="small" onclick="addFee('${m.id}')">Add Fee</button>
-  <button class="small secondary" onclick="editMember('${m.id}')">Edit</button>
-  <button class="small whatsapp" onclick="sendWhatsApp('${m.id}')">WhatsApp</button>
-  <button class="small danger" onclick="deleteMember('${m.id}')">Delete</button>
-  </div>
-  <details><summary>Payment History (${payments.length})</summary>
-  ${payments.length?payments.map(p=>`<p class="muted">${escapeHTML(p.date||"-")} — ${money(p.amount)} — ${p.months?escapeHTML(p.months+" months"):"Old record"}</p>`).join(""):"<p class='muted'>No payments recorded.</p>"}
-  </details>
-  </div>`;
- }).join(""):"<p class='muted'>No members found.</p>";
-}
-function renderHistory(){
- const payments=[...data.payments].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- const total=payments.reduce((s,p)=>s+Number(p.amount||0),0);
- document.getElementById("paymentHistory").innerHTML=
- `<h3>Total Collection: ${money(total)}</h3>`+
- (payments.length?`<div style="overflow-x:auto"><table><tr><th>Name</th><th>Date</th><th>Amount</th><th>Plan</th></tr>`+
- payments.map(p=>`<tr><td>${escapeHTML(p.name||"-")}</td><td>${escapeHTML(p.date||"-")}</td><td>${money(p.amount)}</td><td>${p.months?escapeHTML(p.months+" months"):"Old record"}</td></tr>`).join("")+
- `</table></div>`:"<p class='muted'>No payment records.</p>");
-}
-function sendWhatsApp(id){
- const m=data.members.find(x=>x.id===id);
- if(!m)return;
- const d=daysUntil(m.expiry);
- const message=d<0?
- "Hello "+m.name+", your TZ Elite Fitness membership has expired. Please renew your membership. Thank you.":
- "Hello "+m.name+", your TZ Elite Fitness membership expires in "+d+" day(s), on "+m.expiry+". Please renew. Thank you.";
- const phone=m.phone.replace(/\D/g,"");
- window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(message),"_blank");
-}
-function render(){
- renderDashboard();
+ const name=prompt("Member name",m.name);
+ if(name===null)return;
+ const phone=prompt("Mobile number",m.phone);
+ if(phone===null)return;
+ if(!name.trim()||!/^[0-9]{10}$/.test(phone.trim()))return alert("Please enter valid details.");
+ const address=prompt("Address",m.address||"");
+ if(address===null)return;
+ m.name=name.trim();
+ m.phone=phone.trim();
+ m.address=address.trim();
+ data.payments.forEach(p=>{if(p.memberId===m.id)p.name=m.name;});
+ saveData();
  renderMembers();
- renderHistory();
+ renderPayments();
 }
-document.getElementById("search").addEventListener("input",renderMembers);
-document.getElementById("paymentDate").value=today();
-document.getElementById("paidAmount").value="700";
 
-loadData();
-if(sessionStorage.getItem("tzOwnerLoggedIn")==="yes"){
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- render();
- showSection("dashboard");
-}else{
- showLogin();
+function deleteMember(id){
+ if(!confirm("Delete this member? Payment history will remain."))return;
+ data.members=data.members.filter(m=>m.id!==id);
+ saveData();
+ renderMembers();
 }
+
+function sendReminder(id){
+ const m=data.members.find(x=>x.id===id);
+ if(!m)return;
+ const message=`Hello ${m.name}, this is a reminder from TZ ELITE FITNESS. Your membership ${isActive(m)?"expires on "+formatDate(m.end):"has expired"}. Please contact the gym for renewal. Thank you.`;
+ window.open("https://wa.me/91"+m.phone+"?text="+encodeURIComponent(message),"_blank");
+}
+
+function renderPayments(){
+ const box=document.getElementById("paymentList");
+ if(!box)return;
+ if(!data.payments.length){
+  box.innerHTML="<p class='small'>No payment records yet.</p>";
+  return;
+ }
+ box.innerHTML=[...data.payments].reverse().map(p=>`
+ <div class="member">
+ <b>${escapeHTML(p.name)}</b>
+ <p class="small">₹${Number(p.amount).toLocaleString("en-IN")} | ${escapeHTML(p.type||"Payment")}</p>
+ <p class="small">${formatDate(p.date)} | ${p.months||1} month(s)</p>
+ </div>`).join("");
+}
+
+function updateDashboard(){
+ const members=data.members||[];
+ document.getElementById("totalMembers").textContent=members.length;
+ document.getElementById("activeMembers").textContent=members.filter(isActive).length;
+ document.getElementById("expiredMembers").textContent=members.filter(m=>!isActive(m)).length;
+ const total=(data.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ document.getElementById("totalCollection").textContent="₹"+total.toLocaleString("en-IN");
+}
+
+function downloadBackup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="TZ-Elite-Fitness-Backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function restoreBackup(){
+ const file=document.getElementById("backupFile").files[0];
+ if(!file)return alert("Please select a backup file.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const restored=JSON.parse(reader.result);
+   if(!Array.isArray(restored.members)||!Array.isArray(restored.payments))throw new Error();
+   if(!confirm("Restore this backup? Current records will be replaced."))return;
+   data=restored;
+   saveData();
+   renderMembers();
+   renderPayments();
+   alert("Backup restored successfully.");
+  }catch(e){alert("Invalid backup file.");}
+ };
+ reader.readAsText(file);
+}
+
+init();
 </script>
 </body>
 </html>
