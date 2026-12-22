@@ -103,6 +103,11 @@ button{padding:11px;background:#eac34d;color:#111;border:0;border-radius:7px;fon
  </div>
 
  <div class="card">
+  <h2>3-Day Membership Reminders</h2>
+  <p class="note" style="text-align:left">Members whose membership expires in 3 days are listed here. Automatic WhatsApp sending will be activated after WhatsApp Business API and server setup.</p>
+  <div id="reminders"></div>
+ </div>
+ <div class="card">
   <h2>Members List</h2><input id="search" type="search" placeholder="Search member by name or mobile">
   <div id="members"></div>
  </div>
@@ -181,7 +186,14 @@ $("changePasswordButton").addEventListener("click",async()=>{
 });
 $("logoutButton").addEventListener("click",()=>{if(confirm("Logout now?"))showLogin();});
 
-function today(){return new Date().toISOString().slice(0,10);}
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dayDifference(fromDate,toDate){
+ const a=new Date(fromDate+"T12:00:00"),b=new Date(toDate+"T12:00:00");
+ return Math.round((b-a)/86400000);
+}
 function expiry(start,months){
  let d=new Date(start+"T12:00:00"),day=d.getDate();
  d.setMonth(d.getMonth()+months);if(d.getDate()<day)d.setDate(0);
@@ -200,6 +212,20 @@ function render(){
  $("collection").textContent="₹"+data.payments.reduce((s,p)=>s+Number(p.amount||0),0);
  $("active").textContent=data.members.filter(m=>m.expiry>=current).length;
  $("expired").textContent=data.members.filter(m=>m.expiry<current).length;
+ const reminderBox=$("reminders");reminderBox.innerHTML="";
+ const upcoming=data.members
+  .map(m=>({...m,daysLeft:dayDifference(current,m.expiry)}))
+  .filter(m=>m.daysLeft>=0&&m.daysLeft<=3)
+  .sort((a,b)=>a.daysLeft-b.daysLeft);
+ if(!upcoming.length){reminderBox.textContent="No memberships expiring in the next 3 days.";}
+ upcoming.forEach(m=>{
+  const item=document.createElement("div");item.className="payment";
+  const heading=document.createElement("b");heading.textContent=m.name;item.appendChild(heading);
+  const info=document.createElement("p");info.textContent="Mobile: "+m.phone+" | Expiry: "+m.expiry;item.appendChild(info);
+  const status=document.createElement("p");status.className=m.daysLeft===3?"status-active":"status-expired";
+  status.textContent=m.daysLeft===3?"3-day reminder due today":(m.daysLeft===0?"Membership expires today":"Expires in "+m.daysLeft+" day(s)");item.appendChild(status);
+  reminderBox.appendChild(item);
+ });
  const box=$("members");box.innerHTML="";
  const q=$("search").value.trim().toLowerCase();
  const filtered=data.members.filter(m=>(m.name||"").toLowerCase().includes(q)||(m.phone||"").includes(q));
