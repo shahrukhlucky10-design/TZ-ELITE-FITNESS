@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,6 +41,16 @@ button{padding:11px;background:#eac34d;color:#111;border:0;border-radius:7px;fon
 .stat-card strong{display:block;color:#eac34d;font-size:25px;overflow-wrap:anywhere}
 .member-search{border:1px solid #d6ad38;background:#111}
 .member-search input{margin-bottom:0}
+.fee-history{background:#111;border:1px solid #665323;border-radius:9px;padding:12px;margin:12px 0}
+.fee-history h4{color:#eac34d;margin:0 0 10px}
+.fee-row{border-bottom:1px solid #444;padding:9px 0;font-size:14px;line-height:1.6}
+.fee-row:last-child{border-bottom:0}
+.fee-months{color:#aaa;font-size:12px}
+.fee-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fee-total{background:#252525;padding:10px;border-radius:7px}
+.fee-total small{display:block;color:#bbb;font-size:11px}
+.fee-total strong{display:block;color:#eac34d;font-size:18px;margin-top:5px}
+.fee-old-note{color:#ffcf77;font-size:12px;line-height:1.5}
 @media(min-width:600px){.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .topbar button{margin:0}
 </style>
@@ -216,6 +227,16 @@ function expiry(start,months){
  d.setMonth(d.getMonth()+months);if(d.getDate()<day)d.setDate(0);
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+function monthNames(startDate,months){
+ const names=[];
+ const d=new Date(startDate+"T12:00:00");
+ d.setDate(1);
+ for(let i=0;i<months;i++){
+  const current=new Date(d.getFullYear(),d.getMonth()+i,1);
+  names.push(current.toLocaleDateString("en-IN",{month:"long",year:"numeric"}));
+ }
+ return names;
+}
 function saveData(){
  try{localStorage.setItem(KEY,JSON.stringify(data));return true;}
  catch(e){alert("Storage full! Try without a photo. Do not clear browser data.");return false;}
@@ -254,6 +275,85 @@ function render(){
   const phone=document.createElement("p");phone.textContent="Mobile: "+m.phone;div.appendChild(phone);
   const details=document.createElement("p");details.textContent=m.plan+" month plan | Start: "+m.start+" | Expires: "+m.expiry;div.appendChild(details);
   const status=document.createElement("p");status.textContent=m.expiry<current?"Membership Expired":"Membership Active";status.className=m.expiry<current?"status-expired":"status-active";div.appendChild(status);
+
+  // Individual member fee history
+  const memberPayments=data.payments
+   .filter(p=>p.memberId===m.id)
+   .slice()
+   .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+
+  const totalPaid=memberPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const knownMonths=memberPayments.reduce((sum,p)=>sum+Number(p.months||0),0);
+  const hasOldPayments=memberPayments.some(p=>!p.months||!p.coverageStart);
+
+  const feeBox=document.createElement("div");
+  feeBox.className="fee-history";
+
+  const feeHeading=document.createElement("h4");
+  feeHeading.textContent="MEMBER FEE HISTORY";
+  feeBox.appendChild(feeHeading);
+
+  if(!memberPayments.length){
+   const noFee=document.createElement("p");
+   noFee.textContent="No fee payments recorded for this member.";
+   feeBox.appendChild(noFee);
+  }else{
+   memberPayments.forEach(p=>{
+    const row=document.createElement("div");
+    row.className="fee-row";
+
+    const amountLine=document.createElement("b");
+    amountLine.textContent=(p.date||"Payment date unavailable")+" — ₹"+Number(p.amount||0);
+    row.appendChild(amountLine);
+
+    if(p.months&&p.coverageStart){
+     const monthsLine=document.createElement("div");
+     monthsLine.className="fee-months";
+     monthsLine.textContent="Months covered: "+monthNames(p.coverageStart,Number(p.months)).join(", ");
+     row.appendChild(monthsLine);
+    }else{
+     const oldNote=document.createElement("div");
+     oldNote.className="fee-old-note";
+     oldNote.textContent="Month details were not saved for this older payment.";
+     row.appendChild(oldNote);
+    }
+    feeBox.appendChild(row);
+   });
+  }
+
+  const summary=document.createElement("div");
+  summary.className="fee-summary";
+
+  const paidBox=document.createElement("div");
+  paidBox.className="fee-total";
+  const paidLabel=document.createElement("small");
+  paidLabel.textContent="TOTAL FEES PAID";
+  const paidValue=document.createElement("strong");
+  paidValue.textContent="₹"+totalPaid;
+  paidBox.appendChild(paidLabel);
+  paidBox.appendChild(paidValue);
+
+  const monthsBox=document.createElement("div");
+  monthsBox.className="fee-total";
+  const monthsLabel=document.createElement("small");
+  monthsLabel.textContent="RECORDED MONTHS";
+  const monthsValue=document.createElement("strong");
+  monthsValue.textContent=hasOldPayments?"At least "+knownMonths:knownMonths;
+  monthsBox.appendChild(monthsLabel);
+  monthsBox.appendChild(monthsValue);
+
+  summary.appendChild(paidBox);
+  summary.appendChild(monthsBox);
+  feeBox.appendChild(summary);
+
+  if(hasOldPayments){
+   const oldInfo=document.createElement("p");
+   oldInfo.className="fee-old-note";
+   oldInfo.textContent="Some older payments do not have saved month details. Recorded months show only payments with available month information.";
+   feeBox.appendChild(oldInfo);
+  }
+  div.appendChild(feeBox);
+
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.textContent="Edit Member";edit.onclick=()=>editMember(m.id);actions.appendChild(edit);
   const fee=document.createElement("button");fee.textContent="Add New Fee";fee.onclick=()=>addFee(m.id);actions.appendChild(fee);
@@ -289,61 +389,4 @@ function deleteMember(id){
  if(!confirm("Delete "+m.name+" and all linked payment records? This cannot be undone."))return;
  const oldMembers=data.members,oldPayments=data.payments;
  data.members=data.members.filter(x=>x.id!==id);data.payments=data.payments.filter(x=>x.memberId!==id);
- if(!saveData()){data.members=oldMembers;data.payments=oldPayments;return;}
- render();alert("Member deleted.");
-}
-function addFee(id){
- const m=data.members.find(x=>x.id===id);if(!m)return;
- const amount=prompt("Enter new payment amount in rupees:");if(amount===null)return;
- const paid=Number(amount);if(!Number.isFinite(paid)||paid<=0){alert("Enter a valid amount.");return;}
- const date=prompt("Enter payment date (YYYY-MM-DD):",today());if(date===null)return;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+"T12:00:00").getTime())){alert("Enter a valid date.");return;}
- const planText=prompt("Enter extension in months: 1, 3, 6 or 12","1");if(planText===null)return;
- const months=Number(planText);if(![1,3,6,12].includes(months)){alert("Plan must be 1, 3, 6 or 12 months.");return;}
- const oldExpiry=m.expiry,oldStart=m.start,oldPlan=m.plan;
- let extensionStart=date;if(m.expiry>=date)extensionStart=m.expiry;
- m.start=m.start||date;m.plan=months;m.expiry=expiry(extensionStart,months);
- data.payments.push({id:"P"+Date.now()+"-"+Math.random().toString(36).slice(2),memberId:m.id,name:m.name,amount:paid,date});
- if(!saveData()){data.payments.pop();m.expiry=oldExpiry;m.start=oldStart;m.plan=oldPlan;return;}
- render();alert("Payment saved and membership extended.");
-}
-$("search").addEventListener("input",render);
-$("newMemberButton").addEventListener("click",()=>{
- $("formTitle").scrollIntoView({behavior:"smooth",block:"start"});
- $("name").focus({preventScroll:true});
-});
-$("goSearchButton").addEventListener("click",()=>{
- $("memberSearchCard").scrollIntoView({behavior:"smooth",block:"center"});
- $("search").focus({preventScroll:true});
-});
-
-$("form").addEventListener("submit",async e=>{
- e.preventDefault();
- const id=$("editId").value,memberName=$("name").value.trim(),memberPhone=$("phone").value.trim();
- const startDate=$("date").value,months=Number($("plan").value),paid=Number($("amount").value),file=$("photo").files[0];
- if(!memberName||!memberPhone||!startDate||!Number.isFinite(paid)||paid<0){alert("Please fill all required fields.");return;}
- if(!/^\+?[0-9\s-]{10,16}$/.test(memberPhone)){alert("Enter a valid mobile number.");return;}
- let image="";
- if(file){
-  if(file.size>5242880){alert("Photo must be smaller than 5 MB.");return;}
-  try{image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
-  catch(err){alert("Photo could not be read.");return;}
- }
- if(id){
-  const m=data.members.find(x=>x.id===id);if(!m)return;
-  const old={...m};m.name=memberName;m.phone=memberPhone;m.plan=months;if(image)m.photo=image;
-  if(!saveData()){Object.assign(m,old);return;}
-  render();cancelEdit();alert("Member updated successfully!");return;
- }
- const newId=Date.now().toString()+"-"+Math.random().toString(36).slice(2);
- const member={id:newId,name:memberName,phone:memberPhone,photo:image,plan:months,start:startDate,expiry:expiry(startDate,months)};
- const payment={id:"P"+newId,memberId:newId,name:memberName,amount:paid,date:startDate};
- data.members.push(member);data.payments.push(payment);
- if(!saveData()){data.members.pop();data.payments.pop();return;}
- render();$("form").reset();$("date").value=today();$("amount").value=700;
- alert("Member and payment saved successfully!");
-});
-showLogin();
-</script>
-</body>
-</html>
+ if(!saveData()){data.members=oldMembers;data.pa
