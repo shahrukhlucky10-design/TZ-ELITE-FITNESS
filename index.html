@@ -83,7 +83,7 @@ label{display:block;margin-top:8px;color:#ddd}
 <input id="memberName" placeholder="Member Full Name">
 <input id="memberPhone" type="tel" placeholder="Mobile Number">
 <input id="memberAddress" placeholder="Address (Optional)">
-<label>Member Photo (Maximum 500 KB)</label>
+<label>Member Photo (Maximum 10 MB)</label>
 <input id="memberPhoto" type="file" accept="image/*">
 <label>Membership Plan</label>
 <select id="memberPlan" onchange="updatePrice()">
@@ -242,6 +242,70 @@ function makeId(){
  return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
 
+/* Compress photos before saving to browser storage */
+async function compressPhoto(file){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  const url=URL.createObjectURL(file);
+
+  img.onload=()=>{
+   URL.revokeObjectURL(url);
+
+   let w=img.naturalWidth;
+   let h=img.naturalHeight;
+   const max=1200;
+
+   if(Math.max(w,h)>max){
+    const scale=max/Math.max(w,h);
+    w=Math.round(w*scale);
+    h=Math.round(h*scale);
+   }
+
+   const canvas=document.createElement("canvas");
+   const ctx=canvas.getContext("2d");
+
+   function compress(quality){
+    canvas.width=w;
+    canvas.height=h;
+    ctx.drawImage(img,0,0,w,h);
+
+    canvas.toBlob(blob=>{
+     if(!blob){
+      reject(new Error("Photo compression failed."));
+      return;
+     }
+
+     if(blob.size>400*1024 && quality>0.45){
+      compress(quality-0.10);
+      return;
+     }
+
+     if(blob.size>400*1024 && Math.max(w,h)>400){
+      w=Math.round(w*0.75);
+      h=Math.round(h*0.75);
+      compress(0.65);
+      return;
+     }
+
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=()=>reject(new Error("Could not read photo."));
+     reader.readAsDataURL(blob);
+    },"image/jpeg",quality);
+   }
+
+   compress(0.80);
+  };
+
+  img.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("Photo could not be loaded."));
+  };
+
+  img.src=url;
+ });
+}
+
 async function addMember(){
  const name=document.getElementById("memberName").value.trim();
  const phone=document.getElementById("memberPhone").value.trim();
@@ -249,37 +313,57 @@ async function addMember(){
  const months=Number(document.getElementById("memberPlan").value);
  const start=document.getElementById("memberStart").value||today();
  const photoInput=document.getElementById("memberPhoto");
+
  if(!name||!phone)return alert("Please enter member name and mobile number.");
  if(!/^[0-9]{10}$/.test(phone))return alert("Enter a valid 10 digit mobile number.");
+
  let photo="";
+
  if(photoInput.files.length){
   const file=photoInput.files[0];
-  if(file.size>500*1024)return alert("Photo must be 500 KB or smaller.");
-  photo=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(reader.result);
-   reader.onerror=reject;
-   reader.readAsDataURL(file);
-  });
+
+  if(!file.type.startsWith("image/"))
+   return alert("Please select a valid image.");
+
+  if(file.size>10*1024*1024)
+   return alert("Photo must be 10 MB or smaller.");
+
+  try{
+   photo=await compressPhoto(file);
+  }catch(e){
+   return alert("Photo could not be processed. Please try another photo.");
+  }
  }
+
  const amount=priceFor(months);
  const member={
   id:makeId(),name,phone,address,photo,
   plan:months,start,end:addMonths(start,months),
   created:today()
  };
+
  data.members.push(member);
  data.payments.push({
   id:makeId(),memberId:member.id,name,
   amount,date:start,months,type:"Membership"
  });
- saveData();
+
+ try{
+  saveData();
+ }catch(e){
+  data.members.pop();
+  data.payments.pop();
+  return alert("Browser storage is full. Please download a backup and try a smaller photo.");
+ }
+
  renderMembers();
  renderPayments();
+
  document.getElementById("memberName").value="";
  document.getElementById("memberPhone").value="";
  document.getElementById("memberAddress").value="";
  document.getElementById("memberPhoto").value="";
+
  alert("Member added and payment saved successfully.");
 }
 
@@ -293,12 +377,15 @@ function formatDate(d){
 function renderMembers(){
  const list=document.getElementById("memberList");
  if(!list)return;
+
  const q=(document.getElementById("searchMember").value||"").toLowerCase();
  const members=data.members.filter(m=>(m.name+" "+m.phone).toLowerCase().includes(q));
+
  if(!members.length){
   list.innerHTML="<p class='small'>No members found.</p>";
   return;
  }
+
  list.innerHTML=members.map(m=>`
  <div class="member">
  ${m.photo?`<img src="${m.photo}" alt="Member photo">`:""}
@@ -320,39 +407,55 @@ function escapeHTML(s){
 function renewMember(id){
  const m=data.members.find(x=>x.id===id);
  if(!m)return;
+
  const choice=prompt("Enter plan: 1, 3, 6 or 12 months");
  const months=Number(choice);
+
  if(![1,3,6,12].includes(months))return alert("Invalid plan.");
+
  const amount=priceFor(months);
- const start=m.end>=today()?addMonths(m.end,0):today();
  const newStart=m.end>=today()?m.end:today();
+
  m.plan=months;
  m.start=newStart;
  m.end=addMonths(newStart,months);
+
  data.payments.push({
   id:makeId(),memberId:m.id,name:m.name,
   amount,date:today(),months,type:"Renewal"
  });
+
  saveData();
  renderMembers();
  renderPayments();
+
  alert("Membership renewed. Amount: ₹"+amount);
 }
 
 function editMember(id){
  const m=data.members.find(x=>x.id===id);
  if(!m)return;
+
  const name=prompt("Member name",m.name);
  if(name===null)return;
+
  const phone=prompt("Mobile number",m.phone);
  if(phone===null)return;
- if(!name.trim()||!/^[0-9]{10}$/.test(phone.trim()))return alert("Please enter valid details.");
+
+ if(!name.trim()||!/^[0-9]{10}$/.test(phone.trim()))
+  return alert("Please enter valid details.");
+
  const address=prompt("Address",m.address||"");
  if(address===null)return;
+
  m.name=name.trim();
  m.phone=phone.trim();
  m.address=address.trim();
- data.payments.forEach(p=>{if(p.memberId===m.id)p.name=m.name;});
+
+ data.payments.forEach(p=>{
+  if(p.memberId===m.id)p.name=m.name;
+ });
+
  saveData();
  renderMembers();
  renderPayments();
@@ -360,6 +463,7 @@ function editMember(id){
 
 function deleteMember(id){
  if(!confirm("Delete this member? Payment history will remain."))return;
+
  data.members=data.members.filter(m=>m.id!==id);
  saveData();
  renderMembers();
@@ -368,17 +472,21 @@ function deleteMember(id){
 function sendReminder(id){
  const m=data.members.find(x=>x.id===id);
  if(!m)return;
+
  const message=`Hello ${m.name}, this is a reminder from TZ ELITE FITNESS. Your membership ${isActive(m)?"expires on "+formatDate(m.end):"has expired"}. Please contact the gym for renewal. Thank you.`;
+
  window.open("https://wa.me/91"+m.phone+"?text="+encodeURIComponent(message),"_blank");
 }
 
 function renderPayments(){
  const box=document.getElementById("paymentList");
  if(!box)return;
+
  if(!data.payments.length){
   box.innerHTML="<p class='small'>No payment records yet.</p>";
   return;
  }
+
  box.innerHTML=[...data.payments].reverse().map(p=>`
  <div class="member">
  <b>${escapeHTML(p.name)}</b>
@@ -389,10 +497,13 @@ function renderPayments(){
 
 function updateDashboard(){
  const members=data.members||[];
+
  document.getElementById("totalMembers").textContent=members.length;
  document.getElementById("activeMembers").textContent=members.filter(isActive).length;
  document.getElementById("expiredMembers").textContent=members.filter(m=>!isActive(m)).length;
+
  const total=(data.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0);
+
  document.getElementById("totalCollection").textContent="₹"+total.toLocaleString("en-IN");
 }
 
@@ -400,28 +511,40 @@ function downloadBackup(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
+
  a.href=url;
  a.download="TZ-Elite-Fitness-Backup.json";
  a.click();
+
  URL.revokeObjectURL(url);
 }
 
 function restoreBackup(){
  const file=document.getElementById("backupFile").files[0];
  if(!file)return alert("Please select a backup file.");
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const restored=JSON.parse(reader.result);
-   if(!Array.isArray(restored.members)||!Array.isArray(restored.payments))throw new Error();
+
+   if(!Array.isArray(restored.members)||!Array.isArray(restored.payments))
+    throw new Error();
+
    if(!confirm("Restore this backup? Current records will be replaced."))return;
+
    data=restored;
    saveData();
    renderMembers();
    renderPayments();
+
    alert("Backup restored successfully.");
-  }catch(e){alert("Invalid backup file.");}
+  }catch(e){
+   alert("Invalid backup file.");
+  }
  };
+
  reader.readAsText(file);
 }
 
