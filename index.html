@@ -1,10 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d6a500">
+<meta name="description" content="TZ Elite Fitness Gym Management App">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>TZ ELITE FITNESS</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
@@ -30,19 +36,25 @@ button.green{background:#168044;color:white}
 .stat b{display:block;color:#e4b500;font-size:22px;margin-top:5px}
 hr{border:0;border-top:1px solid #444;margin:15px 0}
 label{display:block;margin-top:8px;color:#ddd}
+.install-button{display:none;max-width:250px;margin:12px auto}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>TZ ELITE FITNESS</h1>
 <p>UNISEX GYM MANAGEMENT</p>
+<button id="installAppBtn" class="install-button" onclick="installApp()">
+Install TZ Fitness App
+</button>
 </header>
 
 <div class="container">
 
 <section id="loginScreen" class="card">
 <h2>Owner Access Only</h2>
+
 <div id="loginForm">
 <label>Owner Password</label>
 <input type="password" id="loginPassword" placeholder="Enter password">
@@ -82,8 +94,10 @@ label{display:block;margin-top:8px;color:#ddd}
 <input id="memberName" placeholder="Member Full Name">
 <input id="memberPhone" type="tel" placeholder="Mobile Number">
 <input id="memberAddress" placeholder="Address (Optional)">
+
 <label>Member Photo (Maximum 10 MB)</label>
 <input id="memberPhoto" type="file" accept="image/*">
+
 <label>Membership Plan</label>
 <select id="memberPlan" onchange="updatePrice()">
 <option value="1">1 Month - ₹600</option>
@@ -91,6 +105,7 @@ label{display:block;margin-top:8px;color:#ddd}
 <option value="6">6 Months - ₹3000</option>
 <option value="12">12 Months - ₹6000</option>
 </select>
+
 <label>Membership Start Date</label>
 <input id="memberStart" type="date">
 <p id="planPrice" class="small">Amount: ₹600</p>
@@ -126,13 +141,52 @@ const AUTH_KEY="tzEliteOwnerAuthV1";
 const DATA_KEY="tzEliteFitnessV1";
 
 let data={members:[],payments:[]};
+let deferredInstallPrompt=null;
+
+/* APP INSTALL */
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ const btn=document.getElementById("installAppBtn");
+ if(btn)btn.style.display="block";
+});
+
+async function installApp(){
+ if(!deferredInstallPrompt){
+  alert("Install option is not available yet. Open this website in Chrome and use the browser menu.");
+  return;
+ }
+
+ deferredInstallPrompt.prompt();
+ const choice=await deferredInstallPrompt.userChoice;
+
+ if(choice.outcome==="accepted"){
+  document.getElementById("installAppBtn").style.display="none";
+ }
+
+ deferredInstallPrompt=null;
+}
+
+window.addEventListener("appinstalled",()=>{
+ document.getElementById("installAppBtn").style.display="none";
+ alert("TZ ELITE FITNESS installed successfully.");
+});
+
+/* SERVICE WORKER */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .then(()=>console.log("Service Worker registered"))
+   .catch(error=>console.log("Service Worker error:",error));
+ });
+}
 
 function loadData(){
  try{
   const saved=JSON.parse(localStorage.getItem(DATA_KEY));
   if(saved && Array.isArray(saved.members)){
    data=saved;
-   if(!Array.isArray(data.payments)) data.payments=[];
+   if(!Array.isArray(data.payments))data.payments=[];
   }
  }catch(e){
   alert("Data could not be read. Do not clear browser data.");
@@ -152,6 +206,7 @@ async function hashPassword(password){
 
 function init(){
  loadData();
+
  if(localStorage.getItem(AUTH_KEY)){
   document.getElementById("loginForm").classList.remove("hidden");
   document.getElementById("createForm").classList.add("hidden");
@@ -159,6 +214,7 @@ function init(){
   document.getElementById("loginForm").classList.add("hidden");
   document.getElementById("createForm").classList.remove("hidden");
  }
+
  document.getElementById("memberStart").value=new Date().toISOString().slice(0,10);
  updatePrice();
 }
@@ -166,19 +222,24 @@ function init(){
 async function createPassword(){
  const p=document.getElementById("newPassword").value;
  const c=document.getElementById("confirmPassword").value;
+
  if(p.length<4)return alert("Password must be at least 4 characters.");
  if(p!==c)return alert("Passwords do not match.");
+
  localStorage.setItem(AUTH_KEY,await hashPassword(p));
  alert("Owner password created successfully.");
+
  document.getElementById("createForm").classList.add("hidden");
  document.getElementById("loginForm").classList.remove("hidden");
 }
 
 async function login(){
  const p=document.getElementById("loginPassword").value;
+
  if(await hashPassword(p)===localStorage.getItem(AUTH_KEY)){
   document.getElementById("loginScreen").classList.add("hidden");
   document.getElementById("appScreen").classList.remove("hidden");
+
   loadData();
   renderMembers();
   renderPayments();
@@ -193,18 +254,23 @@ function showReset(){
  document.getElementById("createForm").classList.add("hidden");
  document.getElementById("resetForm").classList.remove("hidden");
 }
+
 function hideReset(){
  document.getElementById("resetForm").classList.add("hidden");
  document.getElementById("loginForm").classList.remove("hidden");
 }
+
 async function resetPassword(){
  const p=document.getElementById("resetPassword").value;
  const c=document.getElementById("resetConfirm").value;
+
  if(p.length<4)return alert("Password must be at least 4 characters.");
  if(p!==c)return alert("Passwords do not match.");
  if(!confirm("Reset owner password on this device?"))return;
+
  localStorage.setItem(AUTH_KEY,await hashPassword(p));
  alert("Password reset successfully. Please login.");
+
  document.getElementById("resetPassword").value="";
  document.getElementById("resetConfirm").value="";
  hideReset();
@@ -216,6 +282,7 @@ function logout(){
  document.getElementById("loginPassword").value="";
 }
 
+/* MEMBERSHIP PRICES */
 function priceFor(months){
  if(months===1)return 600;
  if(months===3)return 1500;
@@ -223,10 +290,12 @@ function priceFor(months){
  if(months===12)return 6000;
  return months*600;
 }
+
 function updatePrice(){
  const m=Number(document.getElementById("memberPlan").value);
  document.getElementById("planPrice").textContent="Amount: ₹"+priceFor(m);
 }
+
 function addMonths(date,months){
  const d=new Date(date+"T12:00:00");
  const day=d.getDate();
@@ -234,14 +303,16 @@ function addMonths(date,months){
  if(d.getDate()<day)d.setDate(0);
  return d.toISOString().slice(0,10);
 }
+
 function today(){
  return new Date().toISOString().slice(0,10);
 }
+
 function makeId(){
  return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
 
-/* Compress photos before saving to browser storage */
+/* COMPRESS PHOTOS */
 async function compressPhoto(file){
  return new Promise((resolve,reject)=>{
   const img=new Image();
@@ -335,6 +406,7 @@ async function addMember(){
  }
 
  const amount=priceFor(months);
+
  const member={
   id:makeId(),name,phone,address,photo,
   plan:months,start,end:addMonths(start,months),
@@ -342,6 +414,7 @@ async function addMember(){
  };
 
  data.members.push(member);
+
  data.payments.push({
   id:makeId(),memberId:member.id,name,
   amount,date:start,months,type:"Membership"
@@ -369,10 +442,12 @@ async function addMember(){
 function isActive(member){
  return member.end>=today();
 }
+
 function formatDate(d){
  if(!d)return "-";
  return new Date(d+"T12:00:00").toLocaleDateString("en-IN");
 }
+
 function renderMembers(){
  const list=document.getElementById("memberList");
  if(!list)return;
@@ -399,8 +474,15 @@ function renderMembers(){
  <button class="danger" onclick="deleteMember('${m.id}')">Delete</button>
  </div>`).join("");
 }
+
 function escapeHTML(s){
- return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s||"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
 function renewMember(id){
@@ -549,5 +631,6 @@ function restoreBackup(){
 
 init();
 </script>
+
 </body>
 </html>
